@@ -5,9 +5,9 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apresentacaoMusicas, db, musicas } from '@/db';
-import { exigirUsuario } from '@/lib/auth';
-import { dentroDoLimite } from '@/lib/limite';
-import type { Estado } from './estado';
+import { exigirModulo } from '@/core/auth';
+import { dentroDoLimite } from '@/core/limite';
+import type { Estado } from '@/lib/estado';
 
 const esquema = z.object({
   id: z.coerce.number().int().positive().optional(),
@@ -20,7 +20,7 @@ function ehDuplicado(e: unknown) {
 }
 
 export async function salvarMusica(_: Estado, form: FormData): Promise<Estado> {
-  await exigirUsuario();
+  await exigirModulo('repertorio');
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.', erros: { nome: 'Muitas alterações seguidas. Aguarde um pouco.' } };
   const r = esquema.safeParse({ id: form.get('id') || undefined, numero: form.get('numero'), nome: form.get('nome') });
   if (!r.success) {
@@ -36,14 +36,14 @@ export async function salvarMusica(_: Estado, form: FormData): Promise<Estado> {
     if (ehDuplicado(e) || ehDuplicado((e as { cause?: unknown }).cause)) return { erros: { numero: `O número ${numero} já está em uso` } };
     throw e;
   }
-  if (id) redirect('/gestao-musicas');
+  if (id) redirect('/repertorio/gestao-musicas');
   refresh();
   return { ok: true, msg: `"${nome}" cadastrada`, versao: Date.now() };
 }
 
 /** Cadastro rápido a partir do formulário de apresentações. */
 export async function criarMusicaRapida(nome: string): Promise<{ id: number; numero: number; nome: string } | { erro: string }> {
-  await exigirUsuario();
+  await exigirModulo('repertorio');
   const n = nome.trim();
   if (!n) return { erro: 'Informe o nome da música' };
   if (n.length > 150) return { erro: 'Nome muito longo' };
@@ -62,14 +62,14 @@ export async function criarMusicaRapida(nome: string): Promise<{ id: number; num
 }
 
 export async function alternarAtivo(form: FormData) {
-  await exigirUsuario();
+  await exigirModulo('repertorio');
   const id = Number(form.get('id'));
   await db.update(musicas).set({ ativo: sql`not ${musicas.ativo}` }).where(eq(musicas.id, id));
   refresh();
 }
 
 export async function excluirMusica(form: FormData) {
-  await exigirUsuario();
+  await exigirModulo('repertorio');
   const id = Number(form.get('id'));
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })

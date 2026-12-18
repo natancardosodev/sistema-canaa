@@ -1,12 +1,156 @@
 {
-  "id": "5241a9c7-7693-4753-a9ae-657cd24e2005",
+  "id": "a2c00328-8cee-44ac-b057-e6f0c0116bdf",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.apresentacao_musicas": {
+    "core.acessos": {
+      "name": "acessos",
+      "schema": "core",
+      "columns": {
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modulo": {
+          "name": "modulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "papel": {
+          "name": "papel",
+          "type": "papel",
+          "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'MEMBRO'"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acessos_modulo_idx": {
+          "name": "acessos_modulo_idx",
+          "columns": [
+            {
+              "expression": "modulo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acessos_usuario_id_usuarios_id_fk": {
+          "name": "acessos_usuario_id_usuarios_id_fk",
+          "tableFrom": "acessos",
+          "tableTo": "usuarios",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "acessos_usuario_id_modulo_pk": {
+          "name": "acessos_usuario_id_modulo_pk",
+          "columns": [
+            "usuario_id",
+            "modulo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "core.usuarios": {
+      "name": "usuarios",
+      "schema": "core",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "foto": {
+          "name": "foto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "admin_geral": {
+          "name": "admin_geral",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "ultimo_acesso": {
+          "name": "ultimo_acesso",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "usuarios_email_unique": {
+          "name": "usuarios_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "repertorio.apresentacao_musicas": {
       "name": "apresentacao_musicas",
-      "schema": "",
+      "schema": "repertorio",
       "columns": {
         "apresentacao_id": {
           "name": "apresentacao_id",
@@ -49,6 +193,7 @@
           "name": "apresentacao_musicas_apresentacao_id_apresentacoes_id_fk",
           "tableFrom": "apresentacao_musicas",
           "tableTo": "apresentacoes",
+          "schemaTo": "repertorio",
           "columnsFrom": [
             "apresentacao_id"
           ],
@@ -62,6 +207,7 @@
           "name": "apresentacao_musicas_musica_id_musicas_id_fk",
           "tableFrom": "apresentacao_musicas",
           "tableTo": "musicas",
+          "schemaTo": "repertorio",
           "columnsFrom": [
             "musica_id"
           ],
@@ -86,9 +232,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.apresentacoes": {
+    "repertorio.apresentacoes": {
       "name": "apresentacoes",
-      "schema": "",
+      "schema": "repertorio",
       "columns": {
         "id": {
           "name": "id",
@@ -105,7 +251,7 @@
         "tipo_culto": {
           "name": "tipo_culto",
           "type": "tipo_culto",
-          "typeSchema": "public",
+          "typeSchema": "repertorio",
           "primaryKey": false,
           "notNull": true
         },
@@ -170,6 +316,7 @@
           "name": "apresentacoes_criado_por_usuarios_id_fk",
           "tableFrom": "apresentacoes",
           "tableTo": "usuarios",
+          "schemaTo": "core",
           "columnsFrom": [
             "criado_por"
           ],
@@ -186,9 +333,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.musicas": {
+    "repertorio.musicas": {
       "name": "musicas",
-      "schema": "",
+      "schema": "repertorio",
       "columns": {
         "id": {
           "name": "id",
@@ -238,86 +385,20 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
-    },
-    "public.usuarios": {
-      "name": "usuarios",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nome": {
-          "name": "nome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "foto": {
-          "name": "foto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "papel": {
-          "name": "papel",
-          "type": "papel",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'MEMBRO'"
-        },
-        "ultimo_acesso": {
-          "name": "ultimo_acesso",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "criado_em": {
-          "name": "criado_em",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "usuarios_email_unique": {
-          "name": "usuarios_email_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
     }
   },
   "enums": {
-    "public.papel": {
+    "core.papel": {
       "name": "papel",
-      "schema": "public",
+      "schema": "core",
       "values": [
         "ADMIN",
         "MEMBRO"
       ]
     },
-    "public.tipo_culto": {
+    "repertorio.tipo_culto": {
       "name": "tipo_culto",
-      "schema": "public",
+      "schema": "repertorio",
       "values": [
         "DOMINGO",
         "SANTA_CEIA",
@@ -326,7 +407,10 @@
       ]
     }
   },
-  "schemas": {},
+  "schemas": {
+    "core": "core",
+    "repertorio": "repertorio"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},

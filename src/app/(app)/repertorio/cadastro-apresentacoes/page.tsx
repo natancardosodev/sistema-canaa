@@ -2,19 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { exigirUsuario } from '@/lib/auth';
-import { buscarApresentacao, catalogo, ultimasApresentacoes } from '@/lib/dados';
-import { excluirApresentacao } from '@/lib/acoes/apresentacoes';
+import { exigirModulo } from '@/core/auth';
+import { buscarApresentacao, catalogo, ultimasApresentacoes } from '@/modulos/repertorio/dados';
+import { excluirApresentacao } from '@/modulos/repertorio/acoes/apresentacoes';
 import { br, diaSemana, hojeISO } from '@/lib/datas';
-import { rotuloCulto } from '@/lib/texto';
+import { rotuloCulto } from '@/modulos/repertorio/cultos';
 import { BotaoConfirmar } from '@/components/BotaoConfirmar';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { ApresentacaoForm } from './ApresentacaoForm';
 
 export const metadata: Metadata = { title: 'Cadastro de apresentações' };
 
-async function Cadastro({ searchParams }: { searchParams: PageProps<'/cadastro-apresentacoes'>['searchParams'] }) {
-  await exigirUsuario();
+async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio/cadastro-apresentacoes'>['searchParams'] }) {
+  await exigirModulo('repertorio');
   await io();
   const sp = await searchParams;
   const editarId = Number(sp.editar) || 0;
@@ -22,7 +22,7 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/cadastro-a
 
   return (
     <Pagina>
-      <PageHeader titulo="Cadastro de apresentações" tituloCurto={editando ? 'Editar apresentação' : 'Nova apresentação'} subtitulo="Registre o que a banda tocou em cada culto." />
+      <PageHeader secao="Repertório" icone="music" titulo="Cadastro de apresentações" tituloCurto={editando ? 'Editar apresentação' : 'Nova apresentação'} subtitulo="Registre o que a banda tocou em cada culto." />
       <Conteudo>
         {sp.salvo === '1' && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">✓ Alterações salvas</p>}
         <div className="flex flex-col items-start gap-6 xl:flex-row">
@@ -49,11 +49,11 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/cadastro-a
                 <p className="text-sm leading-relaxed text-[#3b4354]">{a.musicas.map((m) => m.nome).join(' · ')}</p>
                 <div className="flex gap-4 text-sm">
                   {a.linkLive && <a href={a.linkLive} target="_blank" rel="noopener noreferrer" className="link">Ver live</a>}
-                  <Link href={`/cadastro-apresentacoes?editar=${a.id}`} className="link">Editar</Link>
+                  <Link href={`/repertorio/cadastro-apresentacoes?editar=${a.id}`} className="link">Editar</Link>
                 </div>
               </article>
             ))}
-            <Link href="/relatorio-geral" className="link py-2 text-sm">Ver histórico completo →</Link>
+            <Link href="/repertorio/relatorio-geral" className="link py-2 text-sm">Ver histórico completo →</Link>
           </section>
         </div>
       </Conteudo>
@@ -61,7 +61,7 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/cadastro-a
   );
 }
 
-export default function Page(props: PageProps<'/cadastro-apresentacoes'>) {
+export default function Page(props: PageProps<'/repertorio/cadastro-apresentacoes'>) {
   return (
     <Suspense fallback={<Carregando />}>
       <Cadastro searchParams={props.searchParams} />

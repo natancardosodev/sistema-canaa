@@ -1,13 +1,45 @@
-# Repertório Canaã
+# Sistema Canaã
 
-Registro das músicas tocadas pela banda nos cultos, com histórico e relatório.
+Sistema da ADCR Sede, organizado em **funcionalidades**. Cada pessoa entra com a conta Google
+e vê só as funcionalidades liberadas para ela.
 
-| Rota | Acesso | O que faz |
-|---|---|---|
-| `/gestao-musicas` | membros | Catálogo: número e nome de cada música |
-| `/cadastro-apresentacoes` | membros | Registra data, tipo do culto, músicas (em ordem), link da live e observações |
-| `/relatorio-geral` | **público** | Mais tocadas, há mais tempo sem tocar e pesquisa por data, música ou tipo de culto |
-| `/membros` | admin | Lista de e-mails Google autorizados |
+| Funcionalidade | Rotas |
+|---|---|
+| **Repertório**: músicas tocadas nos cultos | `/repertorio/gestao-musicas` · `/repertorio/cadastro-apresentacoes` · `/repertorio/relatorio-geral` (**público**) |
+| **Frequência** | em breve |
+
+Rotas gerais: `/` (Início, com as funcionalidades liberadas), `/menu` (menu do celular) e
+`/admin/usuarios` (usuários e acessos).
+
+### Permissões
+
+- **Admin geral** (e-mails de `ADMIN_EMAILS`): acessa tudo e gerencia todos os usuários.
+- **Admin de uma funcionalidade**: usa a funcionalidade e libera ou tira o acesso de outras pessoas a ela.
+- **Membro**: usa a funcionalidade.
+- Rotas marcadas como públicas abrem sem login.
+
+### Organização do código
+
+```
+src/modulos/index.ts        registro das funcionalidades (nome, ícone, rotas, rotas públicas)
+src/modulos/<id>/           schema do banco, consultas e ações de cada funcionalidade
+src/app/(app)/<id>/         telas da funcionalidade
+src/core/                   login, sessão, permissões e gestão de usuários
+src/db/                     conexão e schema core (usuários e acessos)
+```
+
+**Banco:** um único PostgreSQL com um *schema* por funcionalidade: `core` (usuários e acessos),
+`repertorio` e, depois, `frequencia`. As tabelas de cada funcionalidade ficam isoladas, e as
+ligações entre elas continuam possíveis (ex.: quem cadastrou uma apresentação aponta para `core.usuarios`).
+
+### Criar uma funcionalidade nova
+
+1. `src/modulos/<id>/schema.ts` com `pgSchema('<id>')`, e uma linha em `src/db/schema.ts`.
+2. Adicione `'<id>'` em `schemaFilter` no `drizzle.config.ts` e rode `npm run db:generate`.
+3. Telas em `src/app/(app)/<id>/`, protegidas com `exigirModulo('<id>')`.
+4. Registre a funcionalidade e as rotas em `src/modulos/index.ts` e o caminho no `matcher` de `src/proxy.ts`.
+
+O menu, o Início, as abas do celular e a tela de usuários passam a mostrá-la sozinhos.
 
 **Stack:** Next.js 16 (App Router) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · login Google (arctic + iron-session).
 
@@ -19,22 +51,23 @@ Requisitos: Node 20.9+ e Docker.
 cp .env.example .env          # preencha SESSION_SECRET (32+ caracteres)
 docker compose up -d          # Postgres local na porta 5433
 npm install
-npm run db:setup              # migrações + músicas iniciais + admins de ADMIN_EMAILS
+npm run db:setup              # migrações + músicas iniciais + admins gerais de ADMIN_EMAILS
 npm run dev
 ```
 
 Sem credenciais do Google, entre em desenvolvimento por `http://localhost:3000/api/auth/dev`
-(só funciona com `DEV_LOGIN=true` e fora de produção). Ele entra com o primeiro e-mail de `ADMIN_EMAILS`.
+(só funciona com `DEV_LOGIN=true` e fora de produção). Ele entra com o primeiro e-mail de `ADMIN_EMAILS`;
+para testar outro perfil, use `/api/auth/dev?email=outro@exemplo.com` (o e-mail precisa estar cadastrado).
 
 ### Mudou o schema?
 
-Edite `src/db/schema.ts`, rode `npm run db:generate` e depois `npm run db:setup`.
+Edite o `schema.ts` da funcionalidade (ou `src/db/core.ts`), rode `npm run db:generate` e depois `npm run db:setup`.
 O arquivo de migração gerado em `drizzle/` vai para o repositório.
 
 ## Login com Google
 
 1. Em [console.cloud.google.com](https://console.cloud.google.com) crie um projeto.
-2. **APIs e serviços → Tela de consentimento OAuth**: tipo *Externo*, nome "Repertório Canaã".
+2. **APIs e serviços → Tela de consentimento OAuth**: tipo *Externo*, nome "Sistema Canaã".
 3. **Credenciais → Criar credenciais → ID do cliente OAuth → Aplicativo da Web**.
 4. Em *URIs de redirecionamento autorizados* adicione:
    - `http://localhost:3000/api/auth/google/callback`

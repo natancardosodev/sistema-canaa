@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { generateCodeVerifier, generateState } from 'arctic';
-import { googleClient, OAUTH_COOKIE } from '@/lib/google';
-import { dentroDoLimite, muitasTentativas } from '@/lib/limite';
+import { googleClient, OAUTH_COOKIE } from '@/core/google';
+import { dentroDoLimite, muitasTentativas } from '@/core/limite';
 
 export async function GET() {
   if (!(await dentroDoLimite('login', 20, 10 * 60_000))) return muitasTentativas();

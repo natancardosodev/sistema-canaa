@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, asc, desc, eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm';
-import { apresentacaoMusicas as am, apresentacoes as ap, db, musicas, usuarios, type TipoCulto } from '@/db';
+import { apresentacaoMusicas as am, apresentacoes as ap, db, musicas, type TipoCulto } from '@/db';
 
 const SEM_ACENTO = (col: SQL | string) =>
   sql`translate(lower(${typeof col === 'string' ? sql.raw(col) : col}), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')`;
@@ -212,10 +212,3 @@ export async function pesquisarHistorico(f: FiltroHistorico, limite = 200) {
 }
 
 // ---------- Membros ----------
-
-export async function listarMembros() {
-  return db
-    .select({ id: usuarios.id, email: usuarios.email, nome: usuarios.nome, foto: usuarios.foto, papel: usuarios.papel, ultimoAcesso: usuarios.ultimoAcesso })
-    .from(usuarios)
-    .orderBy(sql`${usuarios.papel} = 'ADMIN' desc`, sql`${usuarios.ultimoAcesso} is null`, asc(usuarios.email));
-}

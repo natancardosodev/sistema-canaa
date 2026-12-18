@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useActionState, useId, useMemo, useRef, useState, useTransition } from 'react';
 import { IconAlert, IconDown, IconPlus, IconUp, IconX } from '@/components/icons';
-import { salvarApresentacao } from '@/lib/acoes/apresentacoes';
-import { criarMusicaRapida } from '@/lib/acoes/musicas';
-import { ESTADO_INICIAL, type Estado } from '@/lib/acoes/estado';
+import { salvarApresentacao } from '@/modulos/repertorio/acoes/apresentacoes';
+import { criarMusicaRapida } from '@/modulos/repertorio/acoes/musicas';
+import { ESTADO_INICIAL, type Estado } from '@/lib/estado';
 import { br } from '@/lib/datas';
-import { simplificar, TIPOS_CULTO } from '@/lib/texto';
+import { simplificar } from '@/lib/texto';
+import { TIPOS_CULTO } from '@/modulos/repertorio/cultos';
 import { nomeParecido } from '@/lib/similar';
 
 export type MusicaOpcao = { id: number; numero: number; nome: string; ativo: boolean; vezes: number; ultima: string | null };
@@ -102,7 +103,7 @@ function Form({
       {inicial && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand-soft px-3.5 py-2.5 text-sm text-brand-ink">
           <span>Editando o culto de <strong>{br(inicial.data)}</strong></span>
-          <Link href="/cadastro-apresentacoes" className="link">Cancelar edição</Link>
+          <Link href="/repertorio/cadastro-apresentacoes" className="link">Cancelar edição</Link>
         </div>
       )}
 
@@ -236,7 +237,7 @@ function Form({
       {Object.keys(e).length > 0 && <p role="alert" className="text-sm text-warn">Confira os campos destacados.</p>}
 
       <div className="flex flex-col-reverse gap-2.5 border-line-soft sm:flex-row sm:justify-end lg:border-t lg:pt-5">
-        <Link href="/cadastro-apresentacoes" className="btn-secondary">{inicial ? 'Cancelar' : 'Limpar'}</Link>
+        <Link href="/repertorio/cadastro-apresentacoes" className="btn-secondary">{inicial ? 'Cancelar' : 'Limpar'}</Link>
         <button type="submit" disabled={enviando} className="btn-primary h-[52px] lg:h-12">
           {enviando ? 'Salvando…' : 'Salvar apresentação'}
         </button>

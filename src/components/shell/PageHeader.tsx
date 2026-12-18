@@ -1,4 +1,7 @@
+import type { IconeId } from '@/modulos';
 import { BrandMark } from './Brand';
+
+const SOBRE = 'text-xs font-semibold tracking-wider uppercase';
 
 export function PageHeader({
   titulo,
@@ -6,7 +9,12 @@ export function PageHeader({
   subtitulo,
   acao,
   acaoMobile,
+  secao,
+  icone,
 }: {
+  /** Funcionalidade ou área (ex.: Repertório), mostrada acima do título. */
+  secao?: string;
+  icone?: IconeId;
   titulo: string;
   tituloCurto?: string;
   subtitulo?: React.ReactNode;
@@ -16,12 +24,16 @@ export function PageHeader({
   return (
     <>
       <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-3 bg-night py-3.5 pr-3 pl-5 text-white lg:hidden">
-        <BrandMark size={36} />
-        <h1 className="flex-1 font-display text-xl font-bold">{tituloCurto ?? titulo}</h1>
+        <BrandMark size={36} icone={icone} />
+        <div className="min-w-0 flex-1">
+          {secao && <div className={`${SOBRE} text-[#aeb5d6]`}>{secao}</div>}
+          <h1 className="font-display text-xl font-bold">{tituloCurto ?? titulo}</h1>
+        </div>
         {acaoMobile}
       </header>
       <header className="hidden flex-wrap items-end justify-between gap-4 lg:flex">
         <div>
+          {secao && <div className={`${SOBRE} mb-1.5 text-[13px] text-muted`}>{secao}</div>}
           <h1 className="font-display text-[34px] leading-tight font-bold">{titulo}</h1>
           {subtitulo && <p className="mt-1.5 text-base text-muted">{subtitulo}</p>}
         </div>

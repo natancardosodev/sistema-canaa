@@ -1,7 +1,7 @@
 # Blueprint do Render: cria o app e o banco juntos (Render > New > Blueprint).
 services:
   - type: web
-    name: repertorio-canaa
+    name: sistema-canaa
     runtime: node
     plan: free
     region: virginia
@@ -13,25 +13,25 @@ services:
         value: "22"
       - key: DATABASE_URL
         fromDatabase:
-          name: repertorio-canaa-db
+          name: sistema-canaa-db
           property: connectionString
       - key: DATABASE_SSL
         value: "false" # conexão pela rede interna do Render
       - key: SESSION_SECRET
         generateValue: true
       - key: APP_URL
-        sync: false # ex.: https://repertorio-canaa.onrender.com
+        sync: false # ex.: https://sistema-canaa.onrender.com
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: ADMIN_EMAILS
-        sync: false # e-mail(s) do líder da banda, separados por vírgula
+        sync: false # e-mail(s) do admin geral, separados por vírgula
 
 databases:
-  - name: repertorio-canaa-db
+  - name: sistema-canaa-db
     plan: basic-256mb
     region: virginia
-    databaseName: repertorio
+    databaseName: sistema
     user: canaa
     ipAllowList: [] # sem acesso externo: só o app, pela rede interna

@@ -1,9 +1,9 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { decodeIdToken } from 'arctic';
-import { googleClient } from '@/lib/google';
-import { entrarComEmail } from '@/lib/auth';
-import { dentroDoLimite, muitasTentativas } from '@/lib/limite';
+import { googleClient } from '@/core/google';
+import { entrarComEmail } from '@/core/auth';
+import { dentroDoLimite, muitasTentativas } from '@/core/limite';
 
 type Claims = { email?: string; email_verified?: boolean; name?: string; picture?: string };
 
@@ -35,5 +35,5 @@ export async function GET(request: Request) {
     jar.set('negado', claims.email, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 300 });
     redirect('/acesso-negado');
   }
-  redirect('/cadastro-apresentacoes');
+  redirect('/');
 }

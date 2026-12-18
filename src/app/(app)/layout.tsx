@@ -1,22 +1,23 @@
 import { Suspense } from 'react';
-import { getUsuario } from '@/lib/auth';
+import { getUsuario } from '@/core/auth';
 import { Brand } from '@/components/shell/Brand';
 import { SidebarNav } from '@/components/shell/SidebarNav';
 import { BottomTabs } from '@/components/shell/BottomTabs';
+import { montarMenu } from '@/components/shell/menu';
 
 async function MenuLateral() {
-  return <SidebarNav usuario={await getUsuario()} />;
+  return <SidebarNav menu={montarMenu(await getUsuario())} />;
 }
 
 async function Abas() {
   const u = await getUsuario();
-  return u ? <BottomTabs /> : null;
+  return u ? <BottomTabs menu={montarMenu(u)} /> : null;
 }
 
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <div className="min-h-dvh lg:flex">
-      <aside className="hidden w-[248px] shrink-0 flex-col gap-8 bg-night px-[18px] py-7 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <aside className="hidden w-[248px] shrink-0 flex-col gap-6 bg-night px-[18px] py-7 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <Brand />
         <Suspense fallback={null}>
           <MenuLateral />

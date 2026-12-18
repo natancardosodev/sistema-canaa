@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { rotaPublica } from '@/modulos';
 
 // Checagem otimista: sem o cookie de sessão, nem renderiza as páginas internas.
-// A verificação de verdade (sessão válida + e-mail autorizado) acontece no servidor, em lib/auth.ts.
+// A verificação de verdade (sessão válida + acesso à funcionalidade) acontece no servidor, em core/auth.ts.
 export function proxy(request: NextRequest) {
+  if (rotaPublica(request.nextUrl.pathname)) return NextResponse.next();
   if (!request.cookies.has('canaa_sessao')) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
@@ -10,5 +12,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/gestao-musicas/:path*', '/cadastro-apresentacoes/:path*', '/membros/:path*', '/conta/:path*'],
+  // Início, menu, administração e tudo dentro das funcionalidades (as rotas públicas passam direto).
+  matcher: ['/', '/menu', '/admin/:path*', '/repertorio/:path*', '/frequencia/:path*'],
 };

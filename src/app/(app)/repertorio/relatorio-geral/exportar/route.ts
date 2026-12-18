@@ -1,5 +1,5 @@
-import { pesquisarHistorico } from '@/lib/dados';
-import { rotuloCulto } from '@/lib/texto';
+import { pesquisarHistorico } from '@/modulos/repertorio/dados';
+import { rotuloCulto } from '@/modulos/repertorio/cultos';
 import { lerFiltros } from '../filtros';
 
 const cel = (v: string) => `"${v.replace(/"/g, '""').replace(/^[=+\-@\t\r]/, "'$&")}"`;

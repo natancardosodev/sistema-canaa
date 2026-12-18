@@ -2,8 +2,10 @@ import 'dotenv/config';
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
-  schema: './src/db/schema.ts',
+  // Cada funcionalidade tem seu próprio schema no Postgres (core, repertorio, frequencia…).
+  schema: ['./src/db/core.ts', './src/modulos/*/schema.ts'],
   out: './drizzle',
   dialect: 'postgresql',
+  schemaFilter: ['core', 'repertorio'],
   dbCredentials: { url: process.env.DATABASE_URL! },
 });

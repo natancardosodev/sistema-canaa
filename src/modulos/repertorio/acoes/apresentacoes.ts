@@ -5,10 +5,10 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apresentacaoMusicas, apresentacoes, db } from '@/db';
-import { exigirUsuario } from '@/lib/auth';
+import { exigirModulo } from '@/core/auth';
 import { dataValida } from '@/lib/datas';
-import { dentroDoLimite } from '@/lib/limite';
-import type { Estado } from './estado';
+import { dentroDoLimite } from '@/core/limite';
+import type { Estado } from '@/lib/estado';
 
 const esquema = z
   .object({
@@ -27,7 +27,7 @@ const esquema = z
   .refine((v) => v.tipoCulto !== 'OUTRO' || !!v.tipoCultoOutro, { path: ['tipoCultoOutro'], message: 'Descreva o tipo do culto' });
 
 export async function salvarApresentacao(_: Estado, form: FormData): Promise<Estado> {
-  const usuario = await exigirUsuario();
+  const usuario = await exigirModulo('repertorio');
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erros: { data: 'Muitas alterações seguidas. Aguarde um pouco.' } };
   let ids: unknown = [];
   try {
@@ -68,13 +68,13 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
     await tx.insert(apresentacaoMusicas).values(unicos.map((musicaId, ordem) => ({ apresentacaoId: id!, musicaId, ordem })));
   });
 
-  if (v.id) redirect('/cadastro-apresentacoes?salvo=1');
+  if (v.id) redirect('/repertorio/cadastro-apresentacoes?salvo=1');
   refresh();
   return { ok: true, msg: 'Apresentação salva', versao: Date.now() };
 }
 
 export async function excluirApresentacao(form: FormData) {
-  await exigirUsuario();
+  await exigirModulo('repertorio');
   await db.delete(apresentacoes).where(eq(apresentacoes.id, Number(form.get('id'))));
-  redirect('/cadastro-apresentacoes');
+  redirect('/repertorio/cadastro-apresentacoes');
 }

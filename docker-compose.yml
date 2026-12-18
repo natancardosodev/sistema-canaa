@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: canaa
       POSTGRES_PASSWORD: canaa
-      POSTGRES_DB: repertorio
+      POSTGRES_DB: sistema
     ports:
       - "5433:5432"
     volumes:

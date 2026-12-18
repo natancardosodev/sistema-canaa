@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { getUsuario } from '@/lib/auth';
-import { haMaisTempoSemTocar, indicadores, maisTocadas, pesquisarHistorico } from '@/lib/dados';
+import { getUsuario } from '@/core/auth';
+import { haMaisTempoSemTocar, indicadores, maisTocadas, pesquisarHistorico } from '@/modulos/repertorio/dados';
 import { br, haQuanto } from '@/lib/datas';
-import { rotuloCulto, TIPOS_CULTO } from '@/lib/texto';
+import { rotuloCulto, TIPOS_CULTO } from '@/modulos/repertorio/cultos';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { IconFilter, IconSearch } from '@/components/icons';
 import { SelectPeriodo } from './SelectPeriodo';
@@ -27,7 +27,7 @@ function Destacar({ nome, ids, id }: { nome: string; ids: number[]; id: number }
   return ids.includes(id) ? <mark className="rounded-[3px] bg-mark px-[3px] text-ink">{nome}</mark> : <>{nome}</>;
 }
 
-async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio-geral'>['searchParams'] }) {
+async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertorio/relatorio-geral'>['searchParams'] }) {
   const sp = await searchParams;
   await io();
   const { periodo, intervalo, historico, limite } = lerFiltros(sp);
@@ -60,7 +60,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio
 
   return (
     <Pagina>
-      <PageHeader
+      <PageHeader secao="Repertório" icone="music"
         titulo="Relatório geral"
         tituloCurto="Relatório"
         subtitulo={`Panorama do repertório · ${nomePeriodo}`}
@@ -111,7 +111,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio
         <section className="flex flex-col gap-2.5 lg:card lg:gap-0 lg:overflow-hidden" aria-labelledby="historico">
           <div className="flex flex-col gap-2.5 lg:gap-4 lg:border-b lg:border-line lg:px-6 lg:pt-6 lg:pb-5">
             <h2 id="historico" className="font-display text-lg font-bold lg:text-xl">Pesquisar histórico</h2>
-            <form action="/relatorio-geral" role="search" className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-3">
+            <form action="/repertorio/relatorio-geral" role="search" className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-3">
               {periodo !== 'ano' && <input type="hidden" name="periodo" value={periodo} />}
               <div className="flex gap-2 lg:contents">
                 <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold lg:flex-[2_1_240px]">
@@ -138,10 +138,10 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio
                   </select>
                 </label>
               </div>
-              <a href={`/relatorio-geral/exportar?${qs}`} className="btn-secondary hidden lg:order-last lg:inline-flex">Exportar CSV</a>
+              <a href={`/repertorio/relatorio-geral/exportar?${qs}`} className="btn-secondary hidden lg:order-last lg:inline-flex">Exportar CSV</a>
             </form>
             {(qs.size > 0) && (
-              <Link href={periodo !== 'ano' ? `/relatorio-geral?periodo=${periodo}` : '/relatorio-geral'} className="link self-start text-sm">Limpar filtros</Link>
+              <Link href={periodo !== 'ano' ? `/repertorio/relatorio-geral?periodo=${periodo}` : '/repertorio/relatorio-geral'} className="link self-start text-sm">Limpar filtros</Link>
             )}
             {hist.resumo && (
               <div className="flex flex-col gap-1 rounded-[10px] bg-brand-soft px-4 py-3 text-sm text-brand-ink lg:flex-row lg:flex-wrap lg:items-center lg:gap-6 lg:px-[18px] lg:py-3.5 lg:text-[15px]">
@@ -205,7 +205,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio
           )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 py-1 text-sm text-muted lg:border-t lg:border-line lg:px-4 lg:py-3.5">
             <span>Mostrando {hist.linhas.length} de {hist.total} {hist.total === 1 ? 'resultado' : 'resultados'}</span>
-            {hist.total > hist.linhas.length && <>· <Link href={`/relatorio-geral?${maisUrl}`} scroll={false} className="link">Ver mais</Link></>}
+            {hist.total > hist.linhas.length && <>· <Link href={`/repertorio/relatorio-geral?${maisUrl}`} scroll={false} className="link">Ver mais</Link></>}
           </div>
         </section>
       </Conteudo>
@@ -213,7 +213,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/relatorio
   );
 }
 
-export default function Page(props: PageProps<'/relatorio-geral'>) {
+export default function Page(props: PageProps<'/repertorio/relatorio-geral'>) {
   return (
     <Suspense fallback={<Carregando />}>
       <Relatorio searchParams={props.searchParams} />

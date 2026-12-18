@@ -11,11 +11,11 @@ async function Mensagem() {
   return (
     <p className="mt-2.5 text-base leading-relaxed text-muted">
       {email ? (
-        <>O e-mail <strong className="text-ink">{email}</strong> ainda não está na lista de membros.</>
+        <>O e-mail <strong className="text-ink">{email}</strong> ainda não tem acesso ao Sistema Canaã.</>
       ) : (
-        <>Seu e-mail ainda não está na lista de membros.</>
+        <>Seu e-mail ainda não tem acesso ao Sistema Canaã.</>
       )}{' '}
-      Peça ao líder da banda para liberar o seu acesso.
+      Peça a um administrador para liberar o seu acesso.
     </p>
   );
 }
@@ -28,14 +28,14 @@ export default function AcessoNegado() {
       </span>
       <div>
         <h1 className="font-display text-[26px] font-bold">Acesso não autorizado</h1>
-        <Suspense fallback={<p className="mt-2.5 text-muted">Seu e-mail ainda não está na lista de membros.</p>}>
+        <Suspense fallback={<p className="mt-2.5 text-muted">Seu e-mail ainda não tem acesso ao Sistema Canaã.</p>}>
           <Mensagem />
         </Suspense>
       </div>
       <a href="/api/auth/google" className="flex h-[52px] w-full items-center justify-center rounded-xl border border-field text-base font-semibold hover:bg-ground">
         Entrar com outra conta
       </a>
-      <a href="/relatorio-geral" className="link text-[15px]">Ver o relatório geral</a>
+      <a href="/repertorio/relatorio-geral" className="link text-[15px]">Ver o relatório do Repertório</a>
     </CartaoAcesso>
   );
 }

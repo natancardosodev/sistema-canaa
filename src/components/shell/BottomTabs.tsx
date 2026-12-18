@@ -2,36 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconCalendar, IconChart, IconMusic, IconUser } from '@/components/icons';
+import { IconGrid } from '@/components/icons';
+import { Icone } from '@/components/Icone';
+import type { DadosMenu } from './menu';
 
-const TABS = [
-  { href: '/gestao-musicas', label: 'Músicas', I: IconMusic },
-  { href: '/cadastro-apresentacoes', label: 'Cadastro', I: IconCalendar },
-  { href: '/relatorio-geral', label: 'Relatório', I: IconChart },
-  { href: '/conta', label: 'Conta', I: IconUser, extra: ['/membros'] },
-];
-
-export function BottomTabs() {
+/** Abas do celular: as rotas da funcionalidade atual + Menu (trocar de funcionalidade, conta, admin). */
+export function BottomTabs({ menu }: { menu: DadosMenu }) {
   const path = usePathname();
+  const comRotas = menu.modulos.filter((m) => m.rotas.length);
+  const atual = comRotas.find((m) => path.startsWith(`/${m.id}/`)) ?? comRotas[0];
+  const abas = (atual?.rotas ?? []).slice(0, 4).map((r) => ({ ...r, ativo: path === r.href || path.startsWith(r.href + '/') }));
+  const menuAtivo = !abas.some((a) => a.ativo);
+  const classe = (on: boolean) => `flex flex-1 flex-col items-center gap-1 pt-2.5 pb-3 text-xs ${on ? 'font-semibold text-brand' : 'font-medium text-muted'}`;
+
   return (
-    <nav
-      aria-label="Menu principal"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
-    >
-      {TABS.map(({ href, label, I, extra }) => {
-        const ativo = path.startsWith(href) || extra?.some((e) => path.startsWith(e));
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={ativo ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center gap-1 pt-2.5 pb-3 text-xs ${ativo ? 'font-semibold text-brand' : 'font-medium text-muted'}`}
-          >
-            <I size={22} />
-            {label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {abas.map((a) => (
+        <Link key={a.href} href={a.href} aria-current={a.ativo ? 'page' : undefined} className={classe(a.ativo)}>
+          <Icone id={a.icone} size={22} />
+          {a.curto}
+        </Link>
+      ))}
+      <Link href="/menu" aria-current={menuAtivo && path === '/menu' ? 'page' : undefined} className={classe(menuAtivo)}>
+        <IconGrid size={22} />
+        Menu
+      </Link>
     </nav>
   );
 }

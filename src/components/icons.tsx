@@ -75,3 +75,18 @@ export const IconGoogle = ({ size = 20 }: { size?: number }) => (
     <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z" />
   </svg>
 );
+export const IconCheckList = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h5M8 16l2 2 4-4" /></svg>
+);
+export const IconGrid = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+);
+export const IconHome = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 21V10l8-6 8 6v11" /><path d="M12 9v7M9.5 11.5h5" /></svg>
+);
+export const IconChevron = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const IconArrow = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);

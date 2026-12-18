@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { IconGoogle } from '@/components/icons';
 import { BrandMark } from '@/components/shell/Brand';
 import { CartaoAcesso } from '@/components/CartaoAcesso';
-import { getUsuario } from '@/lib/auth';
+import { getUsuario } from '@/core/auth';
 
 export const metadata: Metadata = { title: 'Entrar' };
 
@@ -17,7 +17,7 @@ const ERROS: Record<string, string> = {
 };
 
 async function JaLogado() {
-  if (await getUsuario()) redirect('/cadastro-apresentacoes');
+  if (await getUsuario()) redirect('/');
   return null;
 }
 
@@ -36,9 +36,9 @@ export default function Login(props: PageProps<'/login'>) {
       </Suspense>
       <BrandMark size={64} />
       <div>
-        <h1 className="font-display text-[30px] leading-tight font-bold">Repertório Canaã</h1>
+        <h1 className="font-display text-[30px] leading-tight font-bold">Sistema Canaã</h1>
         <p className="mt-2.5 text-base leading-relaxed text-muted">
-          Entre com sua conta Google para registrar e consultar as músicas tocadas nos cultos.
+          Entre com sua conta Google para usar as funcionalidades liberadas para você.
         </p>
       </div>
       <Suspense fallback={null}>
@@ -51,9 +51,9 @@ export default function Login(props: PageProps<'/login'>) {
         <IconGoogle />
         Entrar com Google
       </a>
-      <p className="text-sm text-muted">Só entram e-mails autorizados pelo líder da banda.</p>
-      <Link href="/relatorio-geral" className="link w-full border-t border-line-soft pt-4 text-[15px]">
-        Ver o relatório geral sem entrar →
+      <p className="text-sm text-muted">Só entram e-mails autorizados pela administração.</p>
+      <Link href="/repertorio/relatorio-geral" className="link w-full border-t border-line-soft pt-4 text-[15px]">
+        Ver o relatório do Repertório sem entrar →
       </Link>
     </CartaoAcesso>
   );

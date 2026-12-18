@@ -1,4 +1,4 @@
-// Aplica as migrações e prepara os dados iniciais.
+// Aplica as migrações (todos os schemas) e prepara os dados iniciais.
 // Roda no início de cada deploy (npm run db:setup) e é seguro rodar várias vezes.
 import 'dotenv/config';
 import postgres from 'postgres';
@@ -26,10 +26,10 @@ const db = drizzle(sql);
 await migrate(db, { migrationsFolder: './drizzle' });
 console.log('✓ Migrações aplicadas');
 
-const [{ total }] = await sql`select count(*)::int as total from musicas`;
+const [{ total }] = await sql`select count(*)::int as total from repertorio.musicas`;
 if (total === 0) {
   const linhas = MUSICAS_INICIAIS.map((nome, i) => ({ numero: i + 1, nome }));
-  await sql`insert into musicas ${sql(linhas, 'numero', 'nome')}`;
+  await sql`insert into repertorio.musicas ${sql(linhas, 'numero', 'nome')}`;
   console.log(`✓ ${linhas.length} músicas iniciais cadastradas`);
 }
 
@@ -39,9 +39,9 @@ const admins = (process.env.ADMIN_EMAILS ?? '')
   .filter(Boolean);
 for (const email of admins) {
   await sql`
-    insert into usuarios (email, papel) values (${email}, 'ADMIN')
-    on conflict (email) do update set papel = 'ADMIN'`;
+    insert into core.usuarios (email, admin_geral) values (${email}, true)
+    on conflict (email) do update set admin_geral = true`;
 }
-if (admins.length) console.log(`✓ Admins garantidos: ${admins.length}`);
+if (admins.length) console.log(`✓ Admins gerais garantidos: ${admins.length}`);
 
 await sql.end();

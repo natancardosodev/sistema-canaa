@@ -6,8 +6,8 @@ const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
 const grotesk = Space_Grotesk({ variable: '--font-grotesk', subsets: ['latin'], weight: ['500', '600', '700'] });
 
 export const metadata: Metadata = {
-  title: { default: 'Repertório Canaã', template: '%s · Repertório Canaã' },
-  description: 'Registro das músicas tocadas pela banda nos cultos.',
+  title: { default: 'Sistema Canaã', template: '%s · Sistema Canaã' },
+  description: 'Sistema da ADCR Sede: repertório, frequência e mais.',
 };
 
 export const viewport: Viewport = { themeColor: '#141a33' };

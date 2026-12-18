@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { IconAlert } from '@/components/icons';
-import { salvarMusica } from '@/lib/acoes/musicas';
-import { ESTADO_INICIAL } from '@/lib/acoes/estado';
+import { salvarMusica } from '@/modulos/repertorio/acoes/musicas';
+import { ESTADO_INICIAL } from '@/lib/estado';
 import { nomeParecido } from '@/lib/similar';
 
 type Props = {
@@ -84,7 +84,7 @@ function Campos({
         <button type="submit" disabled={enviando} className="btn-primary flex-1">
           {enviando ? 'Salvando…' : 'Salvar música'}
         </button>
-        <Link href="/gestao-musicas" className="btn-secondary">{editando ? 'Cancelar' : 'Limpar'}</Link>
+        <Link href="/repertorio/gestao-musicas" className="btn-secondary">{editando ? 'Cancelar' : 'Limpar'}</Link>
       </div>
     </form>
   );

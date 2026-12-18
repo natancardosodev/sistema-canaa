@@ -43,7 +43,12 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    return [{ source: '/', destination: '/relatorio-geral', permanent: false }];
+    // Endereços antigos (antes de o Repertório virar uma funcionalidade do Sistema Canaã).
+    return ['gestao-musicas', 'cadastro-apresentacoes', 'relatorio-geral'].map((r) => ({
+      source: `/${r}/:path*`,
+      destination: `/repertorio/${r}/:path*`,
+      permanent: true,
+    }));
   },
   async headers() {
     return [

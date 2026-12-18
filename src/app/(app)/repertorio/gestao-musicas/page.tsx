@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { exigirUsuario } from '@/lib/auth';
-import { buscarMusica, catalogo, contarMusicas, listarMusicas, POR_PAGINA, proximoNumero, type MusicaLinha } from '@/lib/dados';
-import { alternarAtivo, excluirMusica } from '@/lib/acoes/musicas';
+import { exigirModulo } from '@/core/auth';
+import { buscarMusica, catalogo, contarMusicas, listarMusicas, POR_PAGINA, proximoNumero, type MusicaLinha } from '@/modulos/repertorio/dados';
+import { alternarAtivo, excluirMusica } from '@/modulos/repertorio/acoes/musicas';
 import { br } from '@/lib/datas';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { BotaoConfirmar } from '@/components/BotaoConfirmar';
@@ -12,7 +12,7 @@ import { MusicaForm } from './MusicaForm';
 
 export const metadata: Metadata = { title: 'Gestão de músicas' };
 
-type SP = Awaited<PageProps<'/gestao-musicas'>['searchParams']>;
+type SP = Awaited<PageProps<'/repertorio/gestao-musicas'>['searchParams']>;
 const str = (v: SP[string]) => (typeof v === 'string' ? v : '');
 
 function separarNome(nome: string) {
@@ -33,7 +33,7 @@ function url(sp: { q?: string; situacao?: string; pagina?: number; editar?: numb
   if (sp.editar) p.set('editar', String(sp.editar));
   if (sp.nova) p.set('nova', '1');
   const s = p.toString();
-  return `/gestao-musicas${s ? `?${s}` : ''}`;
+  return `/repertorio/gestao-musicas${s ? `?${s}` : ''}`;
 }
 
 function Acoes({ m, ctx, menu }: { m: MusicaLinha; ctx: { q: string; situacao: string; pagina: number }; menu?: boolean }) {
@@ -65,8 +65,8 @@ function Acoes({ m, ctx, menu }: { m: MusicaLinha; ctx: { q: string; situacao: s
   );
 }
 
-async function Gestao({ searchParams }: { searchParams: PageProps<'/gestao-musicas'>['searchParams'] }) {
-  await exigirUsuario();
+async function Gestao({ searchParams }: { searchParams: PageProps<'/repertorio/gestao-musicas'>['searchParams'] }) {
+  await exigirModulo('repertorio');
   const sp = await searchParams;
   const q = str(sp.q);
   const situacao = ['ativas', 'inativas', 'todas'].includes(str(sp.situacao)) ? str(sp.situacao) : 'ativas';
@@ -92,7 +92,7 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/gestao-music
 
   return (
     <Pagina>
-      <PageHeader
+      <PageHeader secao="Repertório" icone="music"
         titulo="Gestão de músicas"
         tituloCurto="Músicas"
         subtitulo={`Catálogo usado no cadastro das apresentações · ${contagem.ativas} músicas ativas`}
@@ -111,7 +111,7 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/gestao-music
         <div className="flex flex-col items-start gap-6 xl:flex-row">
           <section className="w-full min-w-0 flex-1 lg:card lg:overflow-hidden">
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:border-b lg:border-line lg:p-4">
-              <form action="/gestao-musicas" className="flex flex-1 lg:min-w-64" role="search">
+              <form action="/repertorio/gestao-musicas" className="flex flex-1 lg:min-w-64" role="search">
                 {situacao !== 'ativas' && <input type="hidden" name="situacao" value={situacao} />}
                 <label className="flex h-12 flex-1 items-center gap-2.5 rounded-[10px] border border-field bg-white px-3.5 text-muted focus-within:border-brand lg:h-11">
                   <IconSearch size={18} />
@@ -220,7 +220,7 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/gestao-music
   );
 }
 
-export default function Page(props: PageProps<'/gestao-musicas'>) {
+export default function Page(props: PageProps<'/repertorio/gestao-musicas'>) {
   return (
     <Suspense fallback={<Carregando />}>
       <Gestao searchParams={props.searchParams} />
