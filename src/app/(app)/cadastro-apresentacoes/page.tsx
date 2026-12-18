@@ -1,0 +1,70 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { io } from 'next/cache';
+import { exigirUsuario } from '@/lib/auth';
+import { buscarApresentacao, catalogo, ultimasApresentacoes } from '@/lib/dados';
+import { excluirApresentacao } from '@/lib/acoes/apresentacoes';
+import { br, diaSemana, hojeISO } from '@/lib/datas';
+import { rotuloCulto } from '@/lib/texto';
+import { BotaoConfirmar } from '@/components/BotaoConfirmar';
+import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
+import { ApresentacaoForm } from './ApresentacaoForm';
+
+export const metadata: Metadata = { title: 'Cadastro de apresentações' };
+
+async function Cadastro({ searchParams }: { searchParams: PageProps<'/cadastro-apresentacoes'>['searchParams'] }) {
+  await exigirUsuario();
+  await io();
+  const sp = await searchParams;
+  const editarId = Number(sp.editar) || 0;
+  const [musicas, ultimas, editando] = await Promise.all([catalogo(), ultimasApresentacoes(5), editarId ? buscarApresentacao(editarId) : null]);
+
+  return (
+    <Pagina>
+      <PageHeader titulo="Cadastro de apresentações" tituloCurto={editando ? 'Editar apresentação' : 'Nova apresentação'} subtitulo="Registre o que a banda tocou em cada culto." />
+      <Conteudo>
+        {sp.salvo === '1' && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">✓ Alterações salvas</p>}
+        <div className="flex flex-col items-start gap-6 xl:flex-row">
+          <section className="w-full min-w-0 flex-1 lg:card lg:p-7">
+            <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} />
+            {editando && (
+              <form action={excluirApresentacao} className="mt-4 flex justify-end">
+                <input type="hidden" name="id" value={editando.id} />
+                <BotaoConfirmar mensagem={`Excluir o registro do culto de ${br(editando.data)}? Isso não pode ser desfeito.`} className="cursor-pointer text-sm font-semibold text-warn hover:underline">
+                  Excluir este registro
+                </BotaoConfirmar>
+              </form>
+            )}
+          </section>
+          <section className="flex w-full flex-col gap-3 xl:w-[340px] xl:shrink-0" aria-labelledby="ultimos">
+            <h2 id="ultimos" className="font-display text-lg font-bold lg:text-xl">Últimos registros</h2>
+            {ultimas.length === 0 && <p className="text-sm text-muted">Nenhuma apresentação registrada ainda.</p>}
+            {ultimas.map((a) => (
+              <article key={a.id} className="card flex flex-col gap-2.5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[15px]">{diaSemana(a.data)}, {br(a.data)}</strong>
+                  <span className={`chip ${a.tipoCulto === 'DOMINGO' ? '' : 'bg-brand-soft! text-brand-ink!'}`}>{rotuloCulto(a.tipoCulto, a.tipoCultoOutro)}</span>
+                </div>
+                <p className="text-sm leading-relaxed text-[#3b4354]">{a.musicas.map((m) => m.nome).join(' · ')}</p>
+                <div className="flex gap-4 text-sm">
+                  {a.linkLive && <a href={a.linkLive} target="_blank" rel="noopener noreferrer" className="link">Ver live</a>}
+                  <Link href={`/cadastro-apresentacoes?editar=${a.id}`} className="link">Editar</Link>
+                </div>
+              </article>
+            ))}
+            <Link href="/relatorio-geral" className="link py-2 text-sm">Ver histórico completo →</Link>
+          </section>
+        </div>
+      </Conteudo>
+    </Pagina>
+  );
+}
+
+export default function Page(props: PageProps<'/cadastro-apresentacoes'>) {
+  return (
+    <Suspense fallback={<Carregando />}>
+      <Cadastro searchParams={props.searchParams} />
+    </Suspense>
+  );
+}

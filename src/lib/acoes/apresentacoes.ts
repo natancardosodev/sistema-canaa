@@ -1,0 +1,80 @@
+'use server';
+
+import { eq } from 'drizzle-orm';
+import { refresh } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { apresentacaoMusicas, apresentacoes, db } from '@/db';
+import { exigirUsuario } from '@/lib/auth';
+import { dataValida } from '@/lib/datas';
+import { dentroDoLimite } from '@/lib/limite';
+import type { Estado } from './estado';
+
+const esquema = z
+  .object({
+    id: z.coerce.number().int().positive().optional(),
+    data: z.string().refine(dataValida, 'Informe uma data válida'),
+    tipoCulto: z.enum(['DOMINGO', 'SANTA_CEIA', 'CONGRESSO', 'OUTRO'], { message: 'Escolha o tipo do culto' }),
+    tipoCultoOutro: z.string().trim().max(80).optional(),
+    musicas: z.array(z.number().int().positive()).min(1, 'Adicione pelo menos uma música'),
+    linkLive: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v), 'Use um link do YouTube'),
+    observacoes: z.string().trim().max(2000).optional(),
+  })
+  .refine((v) => v.tipoCulto !== 'OUTRO' || !!v.tipoCultoOutro, { path: ['tipoCultoOutro'], message: 'Descreva o tipo do culto' });
+
+export async function salvarApresentacao(_: Estado, form: FormData): Promise<Estado> {
+  const usuario = await exigirUsuario();
+  if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erros: { data: 'Muitas alterações seguidas. Aguarde um pouco.' } };
+  let ids: unknown = [];
+  try {
+    ids = JSON.parse(String(form.get('musicas') || '[]'));
+  } catch {}
+  const r = esquema.safeParse({
+    id: form.get('id') || undefined,
+    data: form.get('data'),
+    tipoCulto: form.get('tipoCulto') ?? undefined,
+    tipoCultoOutro: form.get('tipoCultoOutro') || undefined,
+    musicas: ids,
+    linkLive: form.get('linkLive') ?? '',
+    observacoes: form.get('observacoes') || undefined,
+  });
+  if (!r.success) {
+    const erros: Record<string, string> = {};
+    for (const i of r.error.issues) erros[String(i.path[0])] ??= i.message;
+    return { erros };
+  }
+  const v = r.data;
+  const unicos = [...new Set(v.musicas)];
+  const valores = {
+    data: v.data,
+    tipoCulto: v.tipoCulto,
+    tipoCultoOutro: v.tipoCulto === 'OUTRO' ? v.tipoCultoOutro! : null,
+    linkLive: v.linkLive || null,
+    observacoes: v.observacoes || null,
+  };
+
+  await db.transaction(async (tx) => {
+    let id = v.id;
+    if (id) {
+      await tx.update(apresentacoes).set({ ...valores, atualizadoEm: new Date() }).where(eq(apresentacoes.id, id));
+      await tx.delete(apresentacaoMusicas).where(eq(apresentacaoMusicas.apresentacaoId, id));
+    } else {
+      [{ id }] = await tx.insert(apresentacoes).values({ ...valores, criadoPor: usuario.id }).returning({ id: apresentacoes.id });
+    }
+    await tx.insert(apresentacaoMusicas).values(unicos.map((musicaId, ordem) => ({ apresentacaoId: id!, musicaId, ordem })));
+  });
+
+  if (v.id) redirect('/cadastro-apresentacoes?salvo=1');
+  refresh();
+  return { ok: true, msg: 'Apresentação salva', versao: Date.now() };
+}
+
+export async function excluirApresentacao(form: FormData) {
+  await exigirUsuario();
+  await db.delete(apresentacoes).where(eq(apresentacoes.id, Number(form.get('id'))));
+  redirect('/cadastro-apresentacoes');
+}
