@@ -210,5 +210,3 @@ export async function pesquisarHistorico(f: FiltroHistorico, limite = 200) {
   }
   return { linhas, total, idsMusica, resumo };
 }
-
-// ---------- Membros ----------

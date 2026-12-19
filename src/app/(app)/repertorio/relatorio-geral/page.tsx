@@ -74,7 +74,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
           <Kpi rotulo="Cultos registrados">{kpi.cultos}</Kpi>
           <Kpi rotulo="Músicas tocadas">{kpi.distintas}<span className="font-sans text-sm font-medium text-muted lg:text-base"> de {kpi.catalogo}</span></Kpi>
           <Kpi rotulo="Execuções no período">{kpi.execucoes}</Kpi>
-          <Kpi rotulo="Mais tocada" extra={top[0] ? `${top[0].vezes} vezes` : undefined}>
+          <Kpi rotulo="Mais tocada" extra={top[0] ? `${top[0].vezes} ${top[0].vezes === 1 ? 'vez' : 'vezes'}` : undefined}>
             <span className="block text-base leading-tight lg:text-[22px]">{top[0]?.nome ?? '—'}</span>
           </Kpi>
         </div>
