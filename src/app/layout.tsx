@@ -1,20 +1,30 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
+import { SCRIPT_TEMA } from '@/components/tema';
 import './globals.css';
 
-const inter = Inter({ variable: '--font-inter', subsets: ['latin'] });
-const grotesk = Space_Grotesk({ variable: '--font-grotesk', subsets: ['latin'], weight: ['500', '600', '700'] });
+const texto = Source_Sans_3({ variable: '--font-texto', subsets: ['latin'] });
+const titulo = Source_Serif_4({ variable: '--font-titulo', subsets: ['latin'], weight: ['400', '600', '700'] });
 
 export const metadata: Metadata = {
   title: { default: 'Sistema Canaã', template: '%s · Sistema Canaã' },
   description: 'Sistema da ADCR Sede: repertório, frequência e mais.',
 };
 
-export const viewport: Viewport = { themeColor: '#141a33' };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f2f4f1' },
+    { media: '(prefers-color-scheme: dark)', color: '#12161b' },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${grotesk.variable} antialiased`}>
+    // O script de tema muda data-tema antes da hidratação.
+    <html lang="pt-BR" className={`${texto.variable} ${titulo.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>
   );

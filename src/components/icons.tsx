@@ -90,3 +90,14 @@ export const IconChevron = ({ size, ...p }: P) => (
 export const IconArrow = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
+export const IconGrip = ({ size, ...p }: P) => (
+  <svg {...base(size)} fill="currentColor" stroke="none" {...p}>
+    <circle cx="9" cy="6" r="1.7" /><circle cx="15" cy="6" r="1.7" /><circle cx="9" cy="12" r="1.7" /><circle cx="15" cy="12" r="1.7" /><circle cx="9" cy="18" r="1.7" /><circle cx="15" cy="18" r="1.7" />
+  </svg>
+);
+export const IconLink = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+);
+export const IconPlay = ({ size, ...p }: P) => (
+  <svg {...base(size)} fill="currentColor" stroke="none" {...p}><path d="M8 5.5v13l11-6.5z" /></svg>
+);

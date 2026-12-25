@@ -27,6 +27,10 @@ services:
         sync: false
       - key: ADMIN_EMAILS
         sync: false # e-mail(s) do admin geral, separados por vírgula
+      - key: YOUTUBE_API_KEY
+        sync: false # YouTube Data API v3, para listar as últimas lives no registro do culto
+      - key: YOUTUBE_CHANNEL_ID
+        sync: false # ID do canal TV ADCR (UC...)
 
 databases:
   - name: sistema-canaa-db

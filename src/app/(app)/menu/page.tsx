@@ -6,13 +6,14 @@ import type { ModuloId } from '@/modulos';
 import { IconChevron, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
 import { Avatar } from '@/components/shell/SidebarNav';
+import { SeletorTema } from '@/components/SeletorTema';
 import { montarMenu } from '@/components/shell/menu';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 
 export const metadata: Metadata = { title: 'Menu' };
 
 const LINHA = 'flex items-center justify-between gap-3 py-3.5 pr-4 text-base text-ink hover:bg-ground';
-const SECAO = 'mx-1 mt-1 text-xs font-semibold tracking-wider text-muted uppercase';
+const SECAO = 'mx-1 mt-1 text-[15px] font-semibold text-muted';
 
 async function Menu() {
   const u = await exigirUsuario();
@@ -37,10 +38,10 @@ async function Menu() {
         {menu.modulos.length > 0 && <h2 className={SECAO}>Funcionalidades</h2>}
         {menu.modulos.map((m) =>
           m.emBreve ? (
-            <section key={m.id} className="flex items-center gap-3 rounded-xl border border-dashed border-[#c9cfdb] bg-[#fafbfd] px-4 py-3.5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-[#e9ecf3] text-muted"><Icone id={m.icone} /></span>
-              <div className="flex-1 font-bold text-[#3b4354]">{m.nome}</div>
-              <span className="chip bg-[#e9ecf3]!">Em breve</span>
+            <section key={m.id} className="flex items-center gap-3 rounded-xl border border-dashed border-field bg-subtle/50 px-4 py-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-subtle text-muted"><Icone id={m.icone} /></span>
+              <div className="flex-1 font-bold text-ink-2">{m.nome}</div>
+              <span className="chip bg-subtle!">Em breve</span>
             </section>
           ) : (
             <section key={m.id} className="card overflow-hidden">
@@ -75,6 +76,10 @@ async function Menu() {
             </nav>
           </>
         )}
+
+        <section className="card p-3">
+          <SeletorTema />
+        </section>
 
         <form action="/api/auth/sair" method="post" className="card overflow-hidden">
           <button className="w-full cursor-pointer p-4 text-left text-base font-semibold text-warn hover:bg-ground">Sair</button>

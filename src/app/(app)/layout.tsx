@@ -17,7 +17,7 @@ async function Abas() {
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
     <div className="min-h-dvh lg:flex">
-      <aside className="hidden w-[248px] shrink-0 flex-col gap-6 bg-night px-[18px] py-7 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh">
+      <aside className="hidden w-[248px] shrink-0 flex-col gap-6 border-r border-line bg-surface px-[18px] py-7 text-ink lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <Brand />
         <Suspense fallback={null}>
           <MenuLateral />

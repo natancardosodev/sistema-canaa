@@ -34,7 +34,7 @@ function Campos({
   return (
     <form action={acao} className="flex flex-col gap-[18px]" noValidate>
       <div>
-        <h2 className="font-display text-xl font-bold">{editando ? 'Editar música' : 'Nova música'}</h2>
+        <h2 className="font-display text-xl font-semibold">{editando ? 'Editar música' : 'Nova música'}</h2>
         <p className="mt-1 text-sm text-muted">
           {editando ? 'As apresentações já registradas mostram o nome atualizado.' : 'Ela passa a aparecer no cadastro de apresentações.'}
         </p>

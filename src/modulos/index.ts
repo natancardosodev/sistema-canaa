@@ -33,7 +33,7 @@ export const MODULOS = [
     icone: 'music',
     rotas: [
       { href: '/repertorio/gestao-musicas', rotulo: 'Gestão de músicas', curto: 'Músicas', icone: 'music' },
-      { href: '/repertorio/cadastro-apresentacoes', rotulo: 'Cadastro de apresentações', curto: 'Cadastro', icone: 'calendar' },
+      { href: '/repertorio/cadastro-apresentacoes', rotulo: 'Registrar culto', curto: 'Registrar', icone: 'calendar' },
       { href: '/repertorio/relatorio-geral', rotulo: 'Relatório geral', curto: 'Relatório', icone: 'chart', publica: true },
     ],
   },

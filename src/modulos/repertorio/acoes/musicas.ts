@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { apresentacaoMusicas, db, musicas } from '@/db';
 import { exigirModulo } from '@/core/auth';
 import { dentroDoLimite } from '@/core/limite';
 import type { Estado } from '@/lib/estado';
+import { listarMusicas, type MusicaLinha } from '@/modulos/repertorio/dados';
 
 const esquema = z.object({
   id: z.coerce.number().int().positive().optional(),
@@ -61,21 +62,63 @@ export async function criarMusicaRapida(nome: string): Promise<{ id: number; num
   return { erro: 'Não foi possível cadastrar agora. Tente de novo.' };
 }
 
-export async function alternarAtivo(form: FormData) {
+/** Inativa ou reativa. Música inativa some do registro de cultos, mas o histórico continua. */
+export async function definirAtivo(id: number, ativo: boolean): Promise<{ ok: true } | { erro: string }> {
   await exigirModulo('repertorio');
-  const id = Number(form.get('id'));
-  await db.update(musicas).set({ ativo: sql`not ${musicas.ativo}` }).where(eq(musicas.id, id));
-  refresh();
+  if (!Number.isInteger(id) || id <= 0) return { erro: 'Música inválida' };
+  if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.' };
+  await db.update(musicas).set({ ativo }).where(eq(musicas.id, id));
+  return { ok: true };
 }
 
-export async function excluirMusica(form: FormData) {
+/** Próximas páginas da lista (rolagem infinita). */
+export async function maisMusicas(ctx: { q: string; situacao: string; pagina: number }): Promise<MusicaLinha[]> {
   await exigirModulo('repertorio');
-  const id = Number(form.get('id'));
+  const situacao = ['ativas', 'inativas', 'todas'].includes(ctx.situacao) ? ctx.situacao : 'ativas';
+  const pagina = Math.max(1, Math.min(1000, Math.trunc(Number(ctx.pagina)) || 1));
+  const { linhas } = await listarMusicas({ q: String(ctx.q ?? '').slice(0, 100), situacao, pagina });
+  return linhas;
+}
+
+/**
+ * Nova ordem do catálogo. Os números existentes são redistribuídos na nova ordem,
+ * então só mudam as músicas que saíram do lugar (e as que abriram espaço).
+ */
+export async function salvarNumeracao(ids: number[]): Promise<{ ok: true; mudaram: number } | { erro: string }> {
+  await exigirModulo('repertorio');
+  if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.' };
+  const r = z.array(z.number().int().positive()).max(5000).safeParse(ids);
+  if (!r.success) return { erro: 'Lista inválida' };
+  return db.transaction(async (tx) => {
+    const atuais = await tx.select({ id: musicas.id, numero: musicas.numero }).from(musicas).orderBy(musicas.numero);
+    const nova = r.data;
+    if (nova.length !== atuais.length || new Set(nova).size !== nova.length || !nova.every((id) => atuais.some((a) => a.id === id))) {
+      return { erro: 'O catálogo mudou enquanto você reorganizava. Abra a tela de novo.' };
+    }
+    const numeros = atuais.map((a) => a.numero);
+    const antes = new Map(atuais.map((a) => [a.id, a.numero]));
+    const mudar = nova.map((id, i) => ({ id, numero: numeros[i] })).filter((m) => antes.get(m.id) !== m.numero);
+    if (!mudar.length) return { ok: true as const, mudaram: 0 };
+    const ids = mudar.map((m) => m.id);
+    // Duas etapas para não bater na restrição de número único no meio da troca.
+    await tx.update(musicas).set({ numero: sql`-${musicas.id}` }).where(inArray(musicas.id, ids));
+    for (const m of mudar) await tx.update(musicas).set({ numero: m.numero }).where(eq(musicas.id, m.id));
+    return { ok: true as const, mudaram: mudar.length };
+  });
+}
+
+/** Exclui uma música que nunca foi tocada. Se já foi tocada, só inativa, para manter o histórico. */
+export async function excluirMusica(id: number): Promise<{ ok: true; acao: 'excluida' | 'inativada' } | { erro: string }> {
+  await exigirModulo('repertorio');
+  if (!Number.isInteger(id) || id <= 0) return { erro: 'Música inválida' };
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(apresentacaoMusicas)
     .where(eq(apresentacaoMusicas.musicaId, id));
-  if (n === 0) await db.delete(musicas).where(eq(musicas.id, id));
-  else await db.update(musicas).set({ ativo: false }).where(eq(musicas.id, id));
-  refresh();
+  if (n === 0) {
+    await db.delete(musicas).where(eq(musicas.id, id));
+    return { ok: true, acao: 'excluida' };
+  }
+  await db.update(musicas).set({ ativo: false }).where(eq(musicas.id, id));
+  return { ok: true, acao: 'inativada' };
 }

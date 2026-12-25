@@ -27,7 +27,7 @@ export default function AcessoNegado() {
         <IconLock size={30} />
       </span>
       <div>
-        <h1 className="font-display text-[26px] font-bold">Acesso não autorizado</h1>
+        <h1 className="font-display text-[26px] font-semibold">Acesso não autorizado</h1>
         <Suspense fallback={<p className="mt-2.5 text-muted">Seu e-mail ainda não tem acesso ao Sistema Canaã.</p>}>
           <Mensagem />
         </Suspense>

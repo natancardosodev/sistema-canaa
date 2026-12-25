@@ -10,24 +10,27 @@ import { rotuloCulto } from '@/modulos/repertorio/cultos';
 import { BotaoConfirmar } from '@/components/BotaoConfirmar';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { ApresentacaoForm } from './ApresentacaoForm';
+import { ultimasLives } from '@/modulos/repertorio/youtube';
 
-export const metadata: Metadata = { title: 'Cadastro de apresentações' };
+export const metadata: Metadata = { title: 'Registrar culto' };
 
 async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio/cadastro-apresentacoes'>['searchParams'] }) {
   await exigirModulo('repertorio');
   await io();
   const sp = await searchParams;
   const editarId = Number(sp.editar) || 0;
-  const [musicas, ultimas, editando] = await Promise.all([catalogo(), ultimasApresentacoes(5), editarId ? buscarApresentacao(editarId) : null]);
+  const [musicas, recentes, editando, lives] = await Promise.all([catalogo(), ultimasApresentacoes(12), editarId ? buscarApresentacao(editarId) : null, ultimasLives()]);
+  const ultimas = recentes.slice(0, 5);
+  const anteriores = recentes.filter((a) => a.id !== editando?.id).map((a) => ({ data: a.data, musicas: a.musicas.map((m) => m.id) }));
 
   return (
     <Pagina>
-      <PageHeader secao="Repertório" icone="music" titulo="Cadastro de apresentações" tituloCurto={editando ? 'Editar apresentação' : 'Nova apresentação'} subtitulo="Registre o que a banda tocou em cada culto." />
+      <PageHeader secao="Repertório" icone="music" titulo={editando ? 'Editar culto' : 'Registrar culto'} subtitulo="O que a banda tocou, na ordem, e o link da live." />
       <Conteudo>
-        {sp.salvo === '1' && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">✓ Alterações salvas</p>}
+        {sp.salvo === '1' && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">Alterações salvas.</p>}
         <div className="flex flex-col items-start gap-6 xl:flex-row">
           <section className="w-full min-w-0 flex-1 lg:card lg:p-7">
-            <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} />
+            <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} lives={lives} anteriores={anteriores} />
             {editando && (
               <form action={excluirApresentacao} className="mt-4 flex justify-end">
                 <input type="hidden" name="id" value={editando.id} />
@@ -38,7 +41,7 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio
             )}
           </section>
           <section className="flex w-full flex-col gap-3 xl:w-[340px] xl:shrink-0" aria-labelledby="ultimos">
-            <h2 id="ultimos" className="font-display text-lg font-bold lg:text-xl">Últimos registros</h2>
+            <h2 id="ultimos" className="font-display text-lg font-semibold lg:text-xl">Últimos registros</h2>
             {ultimas.length === 0 && <p className="text-sm text-muted">Nenhuma apresentação registrada ainda.</p>}
             {ultimas.map((a) => (
               <article key={a.id} className="card flex flex-col gap-2.5 p-4">
@@ -46,14 +49,14 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio
                   <strong className="text-[15px]">{diaSemana(a.data)}, {br(a.data)}</strong>
                   <span className={`chip ${a.tipoCulto === 'DOMINGO' ? '' : 'bg-brand-soft! text-brand-ink!'}`}>{rotuloCulto(a.tipoCulto, a.tipoCultoOutro)}</span>
                 </div>
-                <p className="text-sm leading-relaxed text-[#3b4354]">{a.musicas.map((m) => m.nome).join(' · ')}</p>
+                <ol className="list-inside list-decimal text-sm leading-relaxed text-ink-2 marker:text-gold">{a.musicas.map((m) => <li key={m.id}>{m.nome}</li>)}</ol>
                 <div className="flex gap-4 text-sm">
                   {a.linkLive && <a href={a.linkLive} target="_blank" rel="noopener noreferrer" className="link">Ver live</a>}
                   <Link href={`/repertorio/cadastro-apresentacoes?editar=${a.id}`} className="link">Editar</Link>
                 </div>
               </article>
             ))}
-            <Link href="/repertorio/relatorio-geral" className="link py-2 text-sm">Ver histórico completo →</Link>
+            <Link href="/repertorio/relatorio-geral" className="link py-2 text-sm">Ver histórico completo</Link>
           </section>
         </div>
       </Conteudo>

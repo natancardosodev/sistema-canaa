@@ -16,7 +16,7 @@ export function BottomTabs({ menu }: { menu: DadosMenu }) {
   const classe = (on: boolean) => `flex flex-1 flex-col items-center gap-1 pt-2.5 pb-3 text-xs ${on ? 'font-semibold text-brand' : 'font-medium text-muted'}`;
 
   return (
-    <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       {abas.map((a) => (
         <Link key={a.href} href={a.href} aria-current={a.ativo ? 'page' : undefined} className={classe(a.ativo)}>
           <Icone id={a.icone} size={22} />

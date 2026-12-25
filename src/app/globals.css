@@ -1,45 +1,153 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-inter), sans-serif;
-  --color-ink: #121826;
-  --color-muted: #5b6475;
-  --color-line: #e2e6ee;
-  --color-line-soft: #edf0f5;
-  --color-field: #d5dae4;
-  --color-ground: #f4f6fa;
-  --color-night: #141a33;
-  --color-night-2: #1c2343;
-  --color-night-active: #2a3361;
-  --color-night-text: #c9cee6;
-  --color-night-muted: #9aa2c7;
-  --color-brand: #3b4bc8;
-  --color-brand-dark: #2f3b8f;
-  --color-brand-soft: #eef0fc;
-  --color-brand-ink: #1e2766;
-  --color-warn: #9a3412;
-  --color-warn-line: #c2410c;
-  --color-warn-soft: #fff4ec;
-  --color-mark: #fde9b8;
+/*
+ * Tema: claro por padrão e escuro quando o aparelho está no modo escuro.
+ * A pessoa pode fixar um dos dois (data-tema="claro" | "escuro" no <html>),
+ * escolha guardada em localStorage pelo SeletorTema.
+ */
+:root {
+  --fundo: #f2f4f1;
+  --sup: #ffffff;
+  --sutil: #ebeee8;
+  --tinta: #1c2127;
+  --tinta-2: #3a424b;
+  --suave: #59616b;
+  --linha: #d9ded6;
+  --linha-2: #e6e9e3;
+  --campo: #c9cfc6;
+  --prim: #2b3a9f;
+  --prim-forte: #1f2b80;
+  --link: #2b3a9f;
+  --ativo: #e2e6f7;
+  --ativo-t: #1d2870;
+  --ouro: #8a5a0f;
+  --ponto: #c08a2b;
+  --erro: #b42318;
+  --erro-linha: #d0442f;
+  --erro-fundo: #fdecea;
+  --ok: #0f5132;
+  --ok-fundo: #e3f4ea;
+  --marca: #fde9b8;
+  --sombra: 0 10px 30px rgb(28 33 39 / 0.16);
+  --c1: #3d4fc4;
+  --c2: #c08a2b;
+  --c3: #178f7a;
+  --trilho: #e9ece6;
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  --fundo: #12161b;
+  --sup: #1b2027;
+  --sutil: #232931;
+  --tinta: #e7eae6;
+  --tinta-2: #c9cfd6;
+  --suave: #a3abb4;
+  --linha: #2c333c;
+  --linha-2: #252b33;
+  --campo: #3a424c;
+  --prim: #4b5bd6;
+  --prim-forte: #3d4cc4;
+  --link: #aab5ff;
+  --ativo: #262f5e;
+  --ativo-t: #d3d9ff;
+  --ouro: #e0b25c;
+  --ponto: #c99a3e;
+  --erro: #ff8f84;
+  --erro-linha: #ff8f84;
+  --erro-fundo: #3a1d1b;
+  --ok: #8fe0b4;
+  --ok-fundo: #173527;
+  --marca: #4a3a12;
+  --sombra: 0 10px 30px rgb(0 0 0 / 0.55);
+  --c1: #6d7cec;
+  --c2: #c4953a;
+  --c3: #2a9e89;
+  --trilho: #262c34;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --fundo: #12161b;
+    --sup: #1b2027;
+    --sutil: #232931;
+    --tinta: #e7eae6;
+    --tinta-2: #c9cfd6;
+    --suave: #a3abb4;
+    --linha: #2c333c;
+    --linha-2: #252b33;
+    --campo: #3a424c;
+    --prim: #4b5bd6;
+    --prim-forte: #3d4cc4;
+    --link: #aab5ff;
+    --ativo: #262f5e;
+    --ativo-t: #d3d9ff;
+    --ouro: #e0b25c;
+    --ponto: #c99a3e;
+    --erro: #ff8f84;
+    --erro-linha: #ff8f84;
+    --erro-fundo: #3a1d1b;
+    --ok: #8fe0b4;
+    --ok-fundo: #173527;
+    --marca: #4a3a12;
+    --sombra: 0 10px 30px rgb(0 0 0 / 0.55);
+    --c1: #6d7cec;
+    --c2: #c4953a;
+    --c3: #2a9e89;
+    --trilho: #262c34;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-texto), system-ui, sans-serif;
+  --font-display: var(--font-titulo), Georgia, serif;
+  --color-ground: var(--fundo);
+  --color-surface: var(--sup);
+  --color-subtle: var(--sutil);
+  --color-ink: var(--tinta);
+  --color-ink-2: var(--tinta-2);
+  --color-muted: var(--suave);
+  --color-line: var(--linha);
+  --color-line-soft: var(--linha-2);
+  --color-field: var(--campo);
+  --color-brand: var(--prim);
+  --color-brand-dark: var(--prim-forte);
+  --color-link: var(--link);
+  --color-brand-soft: var(--ativo);
+  --color-brand-ink: var(--ativo-t);
+  --color-gold: var(--ouro);
+  --color-gold-dot: var(--ponto);
+  --color-warn: var(--erro);
+  --color-warn-line: var(--erro-linha);
+  --color-warn-soft: var(--erro-fundo);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-fundo);
+  --color-mark: var(--marca);
+  --color-serie-1: var(--c1);
+  --color-serie-2: var(--c2);
+  --color-serie-3: var(--c3);
+  --color-track: var(--trilho);
+  --shadow-pop: var(--sombra);
 }
 
 body {
-  background: var(--color-ground);
-  color: var(--color-ink);
+  background: var(--fundo);
+  color: var(--tinta);
 }
 
 @utility input {
-  @apply h-12 w-full rounded-[10px] border border-field bg-white px-3.5 text-base text-ink outline-none lg:h-11 lg:text-[15px];
+  @apply h-12 w-full rounded-[10px] border border-field bg-surface px-3.5 text-base text-ink outline-none lg:h-11 lg:text-[15px];
   &:focus-visible {
-    @apply border-brand ring-3 ring-brand/20;
+    @apply border-brand ring-3 ring-brand/25;
   }
 }
 @utility label {
   @apply text-sm font-semibold;
 }
 @utility card {
-  @apply rounded-xl border border-line bg-white lg:rounded-[14px];
+  @apply rounded-xl border border-line bg-surface lg:rounded-[14px];
 }
 @utility btn {
   @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-60 lg:h-11 lg:text-[15px];
@@ -48,11 +156,20 @@ body {
   @apply btn bg-brand text-white hover:bg-brand-dark;
 }
 @utility btn-secondary {
-  @apply btn border border-field bg-white font-normal text-ink hover:bg-ground;
+  @apply btn border border-field bg-surface font-normal text-ink hover:bg-subtle;
 }
 @utility chip {
-  @apply inline-flex h-7 items-center rounded-md bg-[#f1f3f8] px-2.5 text-xs font-semibold text-[#3b4354];
+  @apply inline-flex h-7 items-center rounded-md bg-subtle px-2.5 text-xs font-semibold text-ink-2;
 }
 @utility link {
-  @apply font-semibold text-brand-dark hover:text-brand-ink;
+  @apply font-semibold text-link hover:underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

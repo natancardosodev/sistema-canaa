@@ -17,7 +17,7 @@ function Kpi({ rotulo, children, extra }: { rotulo: string; children: React.Reac
   return (
     <div className="card p-3.5 lg:p-5">
       <div className="text-[13px] text-muted lg:text-sm">{rotulo}</div>
-      <div className="mt-1 font-display text-[28px] leading-tight font-bold lg:mt-1.5 lg:text-[34px]">{children}</div>
+      <div className="mt-1 font-display text-[28px] leading-tight font-semibold lg:mt-1.5 lg:text-[34px]">{children}</div>
       {extra && <div className="text-xs text-muted lg:text-[13px]">{extra}</div>}
     </div>
   );
@@ -52,7 +52,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
         <span className="xl:truncate">{t.nome}</span>
         <strong className="xl:order-3">{t.vezes}</strong>
       </div>
-      <div className="h-2.5 rounded bg-[#eef0f5] xl:h-3.5 xl:bg-transparent">
+      <div className="h-2.5 rounded bg-subtle xl:h-3.5 xl:bg-transparent">
         <div className="h-full rounded bg-brand" style={{ width: `${Math.max(4, (t.vezes / maior) * 100)}%` }} />
       </div>
     </div>
@@ -65,7 +65,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
         tituloCurto="Relatório"
         subtitulo={`Panorama do repertório · ${nomePeriodo}`}
         acao={<SelectPeriodo valor={periodo} />}
-        acaoMobile={!usuario && <Link href="/login" className="inline-flex h-11 items-center rounded-[10px] bg-white px-4 text-[15px] font-semibold text-night">Entrar</Link>}
+        acaoMobile={!usuario && <Link href="/login" className="inline-flex h-11 items-center rounded-[10px] border border-link bg-surface px-4 text-[15px] font-semibold text-link">Entrar</Link>}
       />
       <Conteudo>
         <div className="lg:hidden"><SelectPeriodo valor={periodo} /></div>
@@ -81,7 +81,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
 
         <div className="flex flex-col gap-4 xl:flex-row xl:items-stretch">
           <section className="card flex min-w-0 flex-col gap-3 p-4 xl:flex-[999] lg:gap-3.5 lg:p-6" aria-labelledby="top10">
-            <h2 id="top10" className="mb-1 font-display text-lg font-bold lg:text-xl">Top 10 mais tocadas</h2>
+            <h2 id="top10" className="mb-1 font-display text-lg font-semibold lg:text-xl">Top 10 mais tocadas</h2>
             {top.length === 0 && <p className="text-sm text-muted">Nenhuma apresentação neste período.</p>}
             {top.slice(0, 5).map(barra)}
             {top.length > 5 && (
@@ -95,7 +95,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
             )}
           </section>
           <section className="card flex flex-col p-4 xl:flex-1 xl:basis-[300px] lg:p-6" aria-labelledby="semtocar">
-            <h2 id="semtocar" className="font-display text-lg font-bold lg:text-xl">Há mais tempo sem tocar</h2>
+            <h2 id="semtocar" className="font-display text-lg font-semibold lg:text-xl">Há mais tempo sem tocar</h2>
             <p className="mt-1 mb-2.5 hidden text-sm text-muted lg:block">Ideias para variar o repertório</p>
             <ul>
               {semTocar.map((m) => (
@@ -110,13 +110,13 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
 
         <section className="flex flex-col gap-2.5 lg:card lg:gap-0 lg:overflow-hidden" aria-labelledby="historico">
           <div className="flex flex-col gap-2.5 lg:gap-4 lg:border-b lg:border-line lg:px-6 lg:pt-6 lg:pb-5">
-            <h2 id="historico" className="font-display text-lg font-bold lg:text-xl">Pesquisar histórico</h2>
+            <h2 id="historico" className="font-display text-lg font-semibold lg:text-xl">Pesquisar histórico</h2>
             <form action="/repertorio/relatorio-geral" role="search" className="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-3">
               {periodo !== 'ano' && <input type="hidden" name="periodo" value={periodo} />}
               <div className="flex gap-2 lg:contents">
                 <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm font-semibold lg:flex-[2_1_240px]">
                   <span className="sr-only lg:not-sr-only">Música</span>
-                  <span className="flex h-12 items-center gap-2 rounded-[10px] border border-field bg-white px-3 text-muted focus-within:border-brand lg:h-11">
+                  <span className="flex h-12 items-center gap-2 rounded-[10px] border border-field bg-surface px-3 text-muted focus-within:border-brand lg:h-11">
                     <IconSearch size={18} />
                     <input name="musica" type="search" defaultValue={historico.musica} placeholder="Nome da música" className="min-w-0 flex-1 bg-transparent text-base font-normal text-ink outline-none lg:text-[15px]" />
                   </span>
@@ -164,11 +164,11 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
                 <table className="w-full min-w-[760px] border-separate border-spacing-0 text-[15px]">
                   <thead>
                     <tr className="text-left text-xs font-semibold tracking-wide text-muted uppercase">
-                      <th scope="col" className="w-[14%] border-b border-line bg-[#f8f9fc] px-4 py-3">Data</th>
-                      <th scope="col" className="w-[14%] border-b border-line bg-[#f8f9fc] px-4 py-3">Culto</th>
-                      <th scope="col" className="w-[44%] border-b border-line bg-[#f8f9fc] px-4 py-3">Músicas</th>
-                      <th scope="col" className="w-[12%] border-b border-line bg-[#f8f9fc] px-4 py-3">Live</th>
-                      <th scope="col" className="w-[16%] border-b border-line bg-[#f8f9fc] px-4 py-3">Observações</th>
+                      <th scope="col" className="w-[14%] border-b border-line bg-subtle px-4 py-3">Data</th>
+                      <th scope="col" className="w-[14%] border-b border-line bg-subtle px-4 py-3">Culto</th>
+                      <th scope="col" className="w-[44%] border-b border-line bg-subtle px-4 py-3">Músicas</th>
+                      <th scope="col" className="w-[12%] border-b border-line bg-subtle px-4 py-3">Live</th>
+                      <th scope="col" className="w-[16%] border-b border-line bg-subtle px-4 py-3">Observações</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -176,7 +176,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
                       <tr key={a.id} className="align-top [&>*]:border-b [&>*]:border-line-soft [&:last-child>*]:border-0">
                         <th scope="row" className="px-4 py-3.5 text-left font-semibold">{br(a.data)}</th>
                         <td className="px-4 py-3.5">{rotuloCulto(a.tipoCulto, a.tipoCultoOutro)}</td>
-                        <td className="px-4 py-3.5 text-[#3b4354]">
+                        <td className="px-4 py-3.5 text-ink-2">
                           {a.musicas.map((m, i) => <span key={m.id}>{i > 0 && ' · '}<Destacar nome={m.nome} id={m.id} ids={hist.idsMusica} /></span>)}
                         </td>
                         <td className="px-4 py-3.5">{a.linkLive ? <a href={a.linkLive} target="_blank" rel="noopener noreferrer" className="link font-normal">Assistir</a> : <span className="text-muted">—</span>}</td>
@@ -193,7 +193,7 @@ async function Relatorio({ searchParams }: { searchParams: PageProps<'/repertori
                       <strong className="text-[15px]">{br(a.data)}</strong>
                       <span className="chip">{rotuloCulto(a.tipoCulto, a.tipoCultoOutro)}</span>
                     </div>
-                    <p className="text-sm leading-relaxed text-[#3b4354]">
+                    <p className="text-sm leading-relaxed text-ink-2">
                       {a.musicas.map((m, i) => <span key={m.id}>{i > 0 && ' · '}<Destacar nome={m.nome} id={m.id} ids={hist.idsMusica} /></span>)}
                     </p>
                     {a.observacoes && <p className="text-[13px] text-muted">{a.observacoes}</p>}

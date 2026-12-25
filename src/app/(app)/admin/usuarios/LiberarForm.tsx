@@ -9,7 +9,7 @@ export function LiberarForm({ modulos }: { modulos: { id: string; nome: string; 
   const erro = estado.erros?.email ?? estado.erros?.acesso;
   return (
     <form key={estado.versao ?? 0} action={acao} noValidate className="card flex flex-col gap-3 p-4 lg:px-6 lg:py-5">
-      <h2 className="font-display text-lg font-bold">Liberar acesso</h2>
+      <h2 className="font-display text-lg font-semibold">Liberar acesso</h2>
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">
         <div className="flex flex-col gap-1.5 lg:flex-[3_1_280px]">
           <label htmlFor="email" className="label">E-mail Google</label>

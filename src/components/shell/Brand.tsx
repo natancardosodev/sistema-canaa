@@ -16,8 +16,8 @@ export function Brand() {
     <div className="flex items-center gap-3 px-2">
       <BrandMark />
       <div>
-        <div className="font-display text-lg font-bold">Sistema Canaã</div>
-        <div className="text-[13px] text-night-muted">ADCR Sede</div>
+        <div className="font-display text-lg font-semibold">Sistema Canaã</div>
+        <div className="text-[13px] text-muted">ADCR Sede</div>
       </div>
     </div>
   );

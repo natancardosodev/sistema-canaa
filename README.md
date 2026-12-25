@@ -83,6 +83,7 @@ O arquivo `render.yaml` cria tudo de uma vez: **Render → New → Blueprint** e
 - **Web service** (plano free): `npm run build`; ao iniciar, roda `db:setup` (migrações) e depois `next start`.
 - **Postgres** (Basic-256mb, ~US$ 6/mês): sem acesso externo, só pela rede interna.
 - O Render pede os valores de `APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `ADMIN_EMAILS`.
+- Opcional: `YOUTUBE_API_KEY` (YouTube Data API v3) e `YOUTUBE_CHANNEL_ID` (canal TV ADCR, começa com `UC`) fazem o registro do culto listar as 3 últimas lives do canal. Sem eles, ou se o YouTube não responder, o link da live é colado à mão. A consulta usa 3 unidades de cota e fica guardada por 10 minutos.
   O `SESSION_SECRET` é gerado automaticamente.
 
 > O plano free do web service "dorme" depois de 15 minutos sem acesso; o primeiro acesso seguinte demora uns segundos.

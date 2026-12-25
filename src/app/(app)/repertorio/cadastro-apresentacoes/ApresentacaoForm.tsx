@@ -2,16 +2,19 @@
 
 import Link from 'next/link';
 import { useActionState, useId, useMemo, useRef, useState, useTransition } from 'react';
-import { IconAlert, IconDown, IconPlus, IconUp, IconX } from '@/components/icons';
+import { IconAlert, IconGrip, IconLink, IconPlay, IconPlus, IconX } from '@/components/icons';
 import { salvarApresentacao } from '@/modulos/repertorio/acoes/apresentacoes';
 import { criarMusicaRapida } from '@/modulos/repertorio/acoes/musicas';
 import { ESTADO_INICIAL, type Estado } from '@/lib/estado';
-import { br } from '@/lib/datas';
+import { br, haQuanto } from '@/lib/datas';
 import { simplificar } from '@/lib/texto';
+import { ehLinkYoutube } from '@/lib/youtube-link';
 import { TIPOS_CULTO } from '@/modulos/repertorio/cultos';
 import { nomeParecido } from '@/lib/similar';
+import type { Live } from '@/modulos/repertorio/youtube';
 
 export type MusicaOpcao = { id: number; numero: number; nome: string; ativo: boolean; vezes: number; ultima: string | null };
+export type CultoAnterior = { data: string; musicas: number[] };
 type Inicial = {
   id: number;
   data: string;
@@ -22,59 +25,136 @@ type Inicial = {
   musicas: { id: number; nome: string }[];
 } | null;
 
-export function ApresentacaoForm(props: { catalogo: MusicaOpcao[]; inicial: Inicial; hoje: string }) {
+type Props = { catalogo: MusicaOpcao[]; inicial: Inicial; hoje: string; lives: Live[] | null; anteriores: CultoAnterior[] };
+
+export function ApresentacaoForm(props: Props) {
   const [estado, acao, enviando] = useActionState(salvarApresentacao, ESTADO_INICIAL);
   return <Form key={`${props.inicial?.id ?? 'nova'}-${estado.versao ?? 0}`} {...props} estado={estado} acao={acao} enviando={enviando} />;
 }
 
 function Erro({ id, msg }: { id: string; msg?: string }) {
-  return msg ? <p id={id} className="text-[13px] text-warn">{msg}</p> : null;
+  if (!msg) return null;
+  return (
+    <p id={id} role="alert" className="flex items-start gap-2 rounded-lg bg-warn-soft px-3 py-2.5 text-sm text-warn">
+      <IconAlert size={16} className="mt-0.5 shrink-0" />
+      {msg}
+    </p>
+  );
 }
 
-function Form({
-  catalogo: catalogoInicial,
-  inicial,
-  hoje,
-  estado,
-  acao,
-  enviando,
-}: { catalogo: MusicaOpcao[]; inicial: Inicial; hoje: string; estado: Estado; acao: (f: FormData) => void; enviando: boolean }) {
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function partes(iso: string) {
+  const [a, m, d] = iso.split('-').map(Number);
+  return { a, m, d, sem: new Date(Date.UTC(a, m - 1, d)).getUTCDay() };
+}
+function menosDias(iso: string, n: number) {
+  const { a, m, d } = partes(iso);
+  return new Date(Date.UTC(a, m - 1, d - n)).toISOString().slice(0, 10);
+}
+const curta = (iso: string) => br(iso).slice(0, 5);
+function extenso(iso: string, comAno = true) {
+  const { a, m, d, sem } = partes(iso);
+  const dia = DIAS[sem];
+  return `${dia[0].toUpperCase()}${dia.slice(1)}, ${d} de ${MESES[m - 1]}${comAno ? ` de ${a}` : ''}`;
+}
+
+/** Os dois últimos domingos (hoje, se for domingo). */
+function domingos(hoje: string) {
+  const ultimo = menosDias(hoje, partes(hoje).sem);
+  return [ultimo, menosDias(ultimo, 7)];
+}
+
+function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, estado, acao, enviando }: Props & { estado: Estado; acao: (f: FormData) => void; enviando: boolean }) {
+  const atalhos = useMemo(() => domingos(hoje), [hoje]);
+  const dataInicial = inicial?.data ?? atalhos[0];
   const [catalogo, setCatalogo] = useState(catalogoInicial);
+  const [quando, setQuando] = useState<string>(atalhos.includes(dataInicial) ? dataInicial : 'outra');
+  const [outraData, setOutraData] = useState(atalhos.includes(dataInicial) ? '' : dataInicial);
   const [tipo, setTipo] = useState(inicial?.tipoCulto ?? 'DOMINGO');
-  const [selecionadas, setSelecionadas] = useState<{ id: number; nome: string }[]>(inicial?.musicas ?? []);
+  const [selecionadas, setSelecionadas] = useState<{ id: number; nome: string; nova?: boolean }[]>(inicial?.musicas ?? []);
   const [busca, setBusca] = useState('');
-  const [aberto, setAberto] = useState(false);
+  const [destaque, setDestaque] = useState(0);
   const [erroNova, setErroNova] = useState<string | null>(null);
   const [criando, iniciarCriacao] = useTransition();
+  const liveInicial = inicial?.linkLive ? (lives?.find((l) => l.url === inicial.linkLive || inicial.linkLive!.includes(l.id))?.id ?? 'outro') : null;
+  const [live, setLive] = useState<string | null>(liveInicial);
+  const [outroLink, setOutroLink] = useState(liveInicial === 'outro' ? (inicial?.linkLive ?? '') : '');
+  const [tentou, setTentou] = useState(false);
+  const [arrasto, setArrasto] = useState<{ i: number; y0: number; h: number; dy: number } | null>(null);
   const buscaRef = useRef<HTMLInputElement>(null);
   const listaId = useId();
   const e = estado.erros ?? {};
 
+  const data = quando === 'outra' ? outraData : quando;
+  const temLives = !!lives?.length;
+  const linkFinal = live === 'outro' || !temLives ? outroLink.trim() : (lives!.find((l) => l.id === live)?.url ?? '');
+  const erroLive = !temLives && !outroLink.trim()
+    ? 'Cole o link da live do YouTube.'
+    : !linkFinal
+      ? 'Escolha a live do culto ou use Outro link.'
+      : !ehLinkYoutube(linkFinal)
+        ? 'Esse link não é do YouTube.'
+        : null;
+  const mostrarErroLive = (tentou && erroLive) || e.linkLive;
+
+  // Culto anterior à data escolhida: para avisar músicas repetidas.
+  const anterior = useMemo(() => anteriores.filter((a) => a.data < data).sort((x, y) => y.data.localeCompare(x.data))[0], [anteriores, data]);
+
+  const jaTem = (id: number) => selecionadas.some((s) => s.id === id);
   const resultados = useMemo(() => {
     const t = simplificar(busca);
     if (!t) return [];
     const num = busca.trim().replace(/^0+/, '');
     return catalogo
-      .filter((m) => m.ativo && (simplificar(m.nome).includes(t) || String(m.numero) === num))
-      .sort((a, b) => Number(simplificar(b.nome).startsWith(t)) - Number(simplificar(a.nome).startsWith(t)) || b.vezes - a.vezes)
+      .filter((m) => m.ativo && !selecionadas.some((s) => s.id === m.id) && (simplificar(m.nome).includes(t) || String(m.numero) === num))
+      .sort((a, b) => Number(String(b.numero) === num) - Number(String(a.numero) === num) || Number(simplificar(b.nome).startsWith(t)) - Number(simplificar(a.nome).startsWith(t)) || b.vezes - a.vezes)
       .slice(0, 6);
-  }, [busca, catalogo]);
+  }, [busca, catalogo, selecionadas]);
 
-  const jaTem = (id: number) => selecionadas.some((s) => s.id === id);
-
-  function adicionar(m: { id: number; nome: string }) {
-    if (!jaTem(m.id)) setSelecionadas((s) => [...s, { id: m.id, nome: m.nome }]);
+  function adicionar(m: { id: number; nome: string }, nova = false) {
+    if (!jaTem(m.id)) setSelecionadas((s) => [...s, { id: m.id, nome: m.nome, nova }]);
     setBusca('');
-    setAberto(false);
+    setDestaque(0);
     buscaRef.current?.focus();
   }
 
-  function mover(i: number, d: -1 | 1) {
+  function mover(i: number, j: number) {
     setSelecionadas((s) => {
+      if (j < 0 || j >= s.length || i === j) return s;
       const n = [...s];
-      [n[i], n[i + d]] = [n[i + d], n[i]];
+      const [x] = n.splice(i, 1);
+      n.splice(j, 0, x);
       return n;
     });
+  }
+
+  function pegar(i: number, ev: React.PointerEvent<HTMLButtonElement>) {
+    const li = ev.currentTarget.closest('li');
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+    setArrasto({ i, y0: ev.clientY, h: li?.getBoundingClientRect().height ?? 56, dy: 0 });
+  }
+
+  function arrastar(ev: React.PointerEvent<HTMLButtonElement>) {
+    if (!arrasto) return;
+    let { i, y0 } = arrasto;
+    let dy = ev.clientY - y0;
+    const n = [...selecionadas];
+    while (dy > arrasto.h / 2 && i < n.length - 1) {
+      [n[i], n[i + 1]] = [n[i + 1], n[i]];
+      i++;
+      y0 += arrasto.h;
+      dy -= arrasto.h;
+    }
+    while (dy < -arrasto.h / 2 && i > 0) {
+      [n[i], n[i - 1]] = [n[i - 1], n[i]];
+      i--;
+      y0 -= arrasto.h;
+      dy += arrasto.h;
+    }
+    if (i !== arrasto.i) setSelecionadas(n);
+    setArrasto({ ...arrasto, i, y0, dy });
   }
 
   function cadastrarNova() {
@@ -91,13 +171,28 @@ function Form({
       const r = await criarMusicaRapida(nome);
       if ('erro' in r) return setErroNova(r.erro);
       setCatalogo((c) => [...c, { ...r, ativo: true, vezes: 0, ultima: null }]);
-      adicionar(r);
+      adicionar(r, true);
     });
   }
 
+  const naoDomingo = data && partes(data).sem !== 0;
+  const rotuloSalvar = enviando ? 'Salvando…' : data ? `Salvar culto de ${curta(data)}` : 'Salvar culto';
+  const opcao = (on: boolean) => (on ? 'border-2 border-link bg-brand-soft' : 'border border-field bg-surface hover:bg-subtle');
+  const anel = (on: boolean) => (on ? 'border-[6px] border-link' : 'border-2 border-field');
+
   return (
-    <form action={acao} noValidate className="flex flex-col gap-[22px] lg:gap-[26px]">
+    <form
+      action={acao}
+      noValidate
+      onSubmit={(ev) => {
+        setTentou(true);
+        if (erroLive || !data || !selecionadas.length) ev.preventDefault();
+      }}
+      className="flex flex-col gap-7"
+    >
       {inicial && <input type="hidden" name="id" value={inicial.id} />}
+      <input type="hidden" name="data" value={data} />
+      <input type="hidden" name="linkLive" value={linkFinal} />
       <input type="hidden" name="musicas" value={JSON.stringify(selecionadas.map((s) => s.id))} />
 
       {inicial && (
@@ -107,139 +202,266 @@ function Form({
         </div>
       )}
 
-      <div className="flex flex-col gap-[22px] sm:flex-row sm:flex-wrap sm:gap-5">
-        <div className="flex flex-col gap-2 sm:w-52">
-          <label htmlFor="data" className="label">Data do culto</label>
-          <input id="data" name="data" type="date" required defaultValue={inicial?.data ?? hoje} max="2100-12-31" aria-invalid={!!e.data} aria-describedby="data-erro" className="input" />
-          <Erro id="data-erro" msg={e.data} />
+      <fieldset className="flex flex-col gap-2.5">
+        <legend className="mb-2.5 text-[15px] font-semibold">Quando foi</legend>
+        <div className="flex flex-wrap gap-2">
+          {[...atalhos.map((d) => ({ v: d, r: `Domingo, ${curta(d)}` })), { v: 'outra', r: 'Outra data' }].map((o) => (
+            <button
+              key={o.v}
+              type="button"
+              aria-pressed={quando === o.v}
+              onClick={() => setQuando(o.v)}
+              className={`h-11 cursor-pointer rounded-full border px-4 text-[15px] ${quando === o.v ? 'border-link bg-brand-soft font-semibold text-brand-ink' : 'border-field bg-surface hover:bg-subtle'}`}
+            >
+              {o.r}
+            </button>
+          ))}
         </div>
-        <fieldset className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <legend className="label mb-2.5">Tipo do culto</legend>
-          <div className="flex flex-wrap gap-2">
-            {TIPOS_CULTO.map((t) => (
-              <label
-                key={t.valor}
-                className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full whitespace-nowrap border px-4 text-[15px] has-focus-visible:ring-3 has-focus-visible:ring-brand/30 ${
-                  tipo === t.valor ? 'border-brand bg-brand-soft font-semibold text-brand-ink' : 'border-field bg-white'
-                }`}
-              >
-                <input type="radio" name="tipoCulto" value={t.valor} checked={tipo === t.valor} onChange={() => setTipo(t.valor)} className="accent-brand" />
-                {t.rotulo}
-              </label>
-            ))}
+        {quando === 'outra' && (
+          <div className="flex flex-col gap-1.5 sm:max-w-xs">
+            <label htmlFor="outraData" className="text-sm text-muted">Escolha a data do culto</label>
+            <input id="outraData" type="date" max={hoje} value={outraData} onChange={(ev) => setOutraData(ev.target.value)} aria-invalid={!!e.data} className="input border-link" />
+            {data && <p className={`text-sm ${naoDomingo ? 'text-gold' : 'text-muted'}`}>{extenso(data)}{naoDomingo ? '. Não é domingo: confira se a data está certa.' : ''}</p>}
           </div>
-          {tipo === 'OUTRO' && (
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="tipoCultoOutro" className="sr-only">Qual tipo de culto?</label>
-              <input id="tipoCultoOutro" name="tipoCultoOutro" defaultValue={inicial?.tipoCultoOutro ?? ''} placeholder="Qual? Ex.: Culto de missões" aria-invalid={!!e.tipoCultoOutro} className="input" />
-              <Erro id="outro-erro" msg={e.tipoCultoOutro} />
-            </div>
-          )}
-        </fieldset>
-      </div>
+        )}
+        {tentou && !data && <Erro id="data-erro" msg="Escolha a data do culto." />}
+        <Erro id="data-erro-srv" msg={e.data} />
+      </fieldset>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="busca-musica" className="label">Músicas tocadas</label>
-        <span id="busca-ajuda" className="-mt-1 text-[13px] text-muted">Inclua o hino da harpa e a música principal, na ordem em que foram tocadas.</span>
-        <div className="relative">
+      <fieldset className="flex flex-col gap-2.5">
+        <legend className="mb-2.5 text-[15px] font-semibold">Que culto</legend>
+        <div className="flex flex-wrap gap-2">
+          {TIPOS_CULTO.map((t) => (
+            <label
+              key={t.valor}
+              className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] whitespace-nowrap has-focus-visible:ring-3 has-focus-visible:ring-brand/30 ${
+                tipo === t.valor ? 'border-link bg-brand-soft font-semibold text-brand-ink' : 'border-field bg-surface'
+              }`}
+            >
+              <input type="radio" name="tipoCulto" value={t.valor} checked={tipo === t.valor} onChange={() => setTipo(t.valor)} className="sr-only" />
+              {t.rotulo}
+            </label>
+          ))}
+        </div>
+        {tipo === 'OUTRO' && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="tipoCultoOutro" className="sr-only">Qual tipo de culto?</label>
+            <input id="tipoCultoOutro" name="tipoCultoOutro" defaultValue={inicial?.tipoCultoOutro ?? ''} placeholder="Qual? Por exemplo, culto de missões" aria-invalid={!!e.tipoCultoOutro} className="input" />
+            <Erro id="outro-erro" msg={e.tipoCultoOutro} />
+          </div>
+        )}
+      </fieldset>
+
+      <section aria-labelledby="ordemT" className="flex flex-col gap-2.5">
+        <div>
+          <h2 id="ordemT" className="text-[15px] font-semibold">Ordem das músicas</h2>
+          <p className="text-sm text-muted">Na ordem em que foram tocadas. Arraste pela alça para mudar a ordem.</p>
+        </div>
+
+        {selecionadas.length ? (
+          <ol aria-label="Músicas do culto" className="overflow-hidden rounded-[10px] border border-line bg-surface">
+            {selecionadas.map((s, i) => {
+              const ativo = arrasto?.i === i;
+              const nota = s.nova ? 'Música nova no catálogo' : anterior?.musicas.includes(s.id) ? `Também tocada em ${curta(anterior.data)}` : '';
+              return (
+                <li
+                  key={s.id}
+                  style={ativo ? { transform: `translateY(${Math.round(arrasto.dy)}px)` } : undefined}
+                  className={`relative flex items-center gap-1.5 border-b border-line-soft py-1.5 pr-1 last:border-0 ${ativo ? 'z-10 rounded-lg bg-surface shadow-pop' : ''}`}
+                >
+                  <button
+                    type="button"
+                    aria-label={`Mover ${s.nome}. Com o teclado, use as setas para cima e para baixo`}
+                    onPointerDown={(ev) => pegar(i, ev)}
+                    onPointerMove={arrastar}
+                    onPointerUp={() => setArrasto(null)}
+                    onPointerCancel={() => setArrasto(null)}
+                    onKeyDown={(ev) => {
+                      if (ev.key === 'ArrowUp') {
+                        ev.preventDefault();
+                        mover(i, i - 1);
+                      } else if (ev.key === 'ArrowDown') {
+                        ev.preventDefault();
+                        mover(i, i + 1);
+                      }
+                    }}
+                    className={`flex h-11 w-10 shrink-0 touch-none items-center justify-center ${ativo ? 'cursor-grabbing text-link' : 'cursor-grab text-muted'}`}
+                  >
+                    <IconGrip size={18} />
+                  </button>
+                  <span className="w-5 font-display text-lg font-semibold text-gold">{i + 1}</span>
+                  <div className="min-w-0 flex-1 py-1">
+                    <div className="font-display text-lg leading-snug">{s.nome}</div>
+                    {nota && <div className="text-[13px] text-gold">{nota}</div>}
+                  </div>
+                  <button type="button" onClick={() => setSelecionadas((l) => l.filter((x) => x.id !== s.id))} aria-label={`Tirar ${s.nome}`} className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-subtle">
+                    <IconX size={16} />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="rounded-[10px] border border-dashed border-field p-4 text-[15px] text-muted">Nenhuma música ainda. Busque abaixo pelo nome ou número.</p>
+        )}
+        {tentou && !selecionadas.length && <Erro id="musicas-erro" msg="Adicione ao menos uma música para salvar o culto." />}
+        <Erro id="musicas-erro-srv" msg={e.musicas} />
+
+        <div>
           <input
             ref={buscaRef}
-            id="busca-musica"
             type="search"
             role="combobox"
-            aria-expanded={aberto && !!busca}
+            aria-label="Adicionar música pelo nome ou número"
+            aria-expanded={!!busca}
             aria-controls={listaId}
             aria-autocomplete="list"
-            aria-describedby="busca-ajuda musicas-erro"
             autoComplete="off"
-            placeholder="Buscar música pelo nome ou número…"
+            placeholder="Adicionar música pelo nome ou número"
             value={busca}
             onChange={(ev) => {
               setBusca(ev.target.value);
-              setAberto(true);
+              setDestaque(0);
               setErroNova(null);
             }}
-            onFocus={() => setAberto(true)}
             onKeyDown={(ev) => {
-              if (ev.key === 'Enter') {
+              if (ev.key === 'ArrowDown' && resultados.length) {
                 ev.preventDefault();
-                const primeira = resultados.find((r) => !jaTem(r.id));
-                if (primeira) adicionar(primeira);
-              }
-              if (ev.key === 'Escape') setAberto(false);
+                setDestaque((d) => (d + 1) % resultados.length);
+              } else if (ev.key === 'ArrowUp' && resultados.length) {
+                ev.preventDefault();
+                setDestaque((d) => (d - 1 + resultados.length) % resultados.length);
+              } else if (ev.key === 'Enter') {
+                ev.preventDefault();
+                const r = resultados[Math.min(destaque, resultados.length - 1)];
+                if (r) adicionar(r);
+              } else if (ev.key === 'Escape') setBusca('');
             }}
-            className="input"
+            className={`input ${busca ? 'border-link' : ''}`}
           />
-          {aberto && busca && (
-            <div id={listaId} role="listbox" aria-label="Resultados" className="mt-1.5 overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_8px_24px_rgba(18,24,38,.08)]">
-              {resultados.map((m) => {
-                const adicionada = jaTem(m.id);
+          {busca && (
+            <ul id={listaId} role="listbox" aria-label="Músicas encontradas" className="mt-1.5 flex flex-col rounded-[10px] border border-line bg-surface p-1.5 shadow-pop">
+              {resultados.map((m, k) => {
+                const ref = simplificar(m.nome).indexOf(simplificar(busca));
+                const nunca = !m.ultima;
+                const recente = anterior?.musicas.includes(m.id);
                 return (
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={adicionada}
-                    key={m.id}
-                    disabled={adicionada}
-                    onClick={() => adicionar(m)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 border-b border-line-soft px-3.5 py-3 text-left hover:bg-ground disabled:cursor-default disabled:text-muted"
-                  >
-                    <span>{m.nome}</span>
-                    <span className="shrink-0 text-[13px] text-muted">
-                      {adicionada ? 'já adicionada' : m.vezes ? `tocada ${m.vezes}× · última ${br(m.ultima).slice(0, 5)}` : 'nunca tocada'}
-                    </span>
-                  </button>
+                  <li key={m.id} role="option" aria-selected={k === destaque}>
+                    <button
+                      type="button"
+                      onClick={() => adicionar(m)}
+                      className={`flex min-h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left ${k === destaque ? 'bg-brand-soft' : 'hover:bg-subtle'}`}
+                    >
+                      <span className="w-7 shrink-0 text-[13px] text-muted tabular-nums">{m.numero}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-[17px] leading-snug">
+                          {ref >= 0 ? (
+                            <>
+                              {m.nome.slice(0, ref)}
+                              <mark className="rounded-sm bg-brand-soft px-px text-brand-ink">{m.nome.slice(ref, ref + busca.trim().length)}</mark>
+                              {m.nome.slice(ref + busca.trim().length)}
+                            </>
+                          ) : (
+                            m.nome
+                          )}
+                        </span>
+                        <span className={`block text-[13px] ${nunca || recente ? 'text-gold' : 'text-muted'}`}>
+                          {recente ? `Tocada em ${curta(anterior!.data)}` : nunca ? 'Nunca tocada' : `Última vez ${haQuanto(m.ultima)}`}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
                 );
               })}
-              {resultados.length === 0 && <p className="px-3.5 py-3 text-sm text-muted">Nenhuma música com esse nome.</p>}
-              <button type="button" onClick={cadastrarNova} disabled={criando} className="flex w-full cursor-pointer items-center gap-2 px-3.5 py-3 text-left font-semibold text-brand hover:bg-ground">
-                <IconPlus size={16} />
-                {criando ? 'Cadastrando…' : `Não achou? Cadastrar "${busca.trim()}"`}
-              </button>
-            </div>
+              {resultados.length === 0 && <li className="p-2.5 text-[15px] text-muted">Nenhuma música do catálogo tem esse nome ou número.</li>}
+              <li className="mt-1 border-t border-line-soft pt-1">
+                <button type="button" onClick={cadastrarNova} disabled={criando} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-[15px] font-semibold text-link hover:bg-subtle">
+                  <IconPlus size={16} />
+                  {criando ? 'Cadastrando…' : `Cadastrar "${busca.trim()}" como música nova`}
+                </button>
+              </li>
+            </ul>
           )}
           {erroNova && <p className="mt-1.5 flex items-center gap-2 text-[13px] text-warn"><IconAlert size={14} />{erroNova}</p>}
         </div>
+      </section>
 
-        {selecionadas.length > 0 && (
-          <ol className="mt-1 flex flex-col gap-2" aria-label="Músicas selecionadas">
-            {selecionadas.map((s, i) => (
-              <li key={s.id} className="flex items-center gap-2.5 rounded-[10px] border border-line bg-white py-1.5 pr-1.5 pl-3">
-                <span className="flex size-[26px] shrink-0 items-center justify-center rounded-full bg-brand-soft text-[13px] font-semibold text-brand-ink">{i + 1}</span>
-                <span className="min-w-0 flex-1 font-medium">{s.nome}</span>
-                <button type="button" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir ${s.nome}`} className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-ground disabled:opacity-30">
-                  <IconUp size={16} />
+      <section aria-labelledby="liveT" className="flex flex-col gap-2.5">
+        <div>
+          <h2 id="liveT" className="text-[15px] font-semibold">Live do culto <span className="font-normal text-muted">(obrigatória)</span></h2>
+          {temLives && <p className="text-sm text-muted">Últimas transmissões do canal TV ADCR</p>}
+        </div>
+        {temLives ? (
+          <div role="radiogroup" aria-labelledby="liveT" className="flex flex-col gap-2">
+            {lives!.map((l) => {
+              const on = live === l.id;
+              return (
+                <button key={l.id} type="button" role="radio" aria-checked={on} onClick={() => setLive(l.id)} className={`flex cursor-pointer items-center gap-3 rounded-[10px] py-2 pr-3 pl-2 text-left ${opcao(on)}`}>
+                  <span className="relative flex h-[50px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-subtle">
+                    {l.capa ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={l.capa} alt="" className="absolute inset-0 size-full object-cover" />
+                    ) : (
+                      <IconPlay size={22} className="text-muted" />
+                    )}
+                    {l.duracao && <span className="absolute right-1 bottom-0.5 rounded-sm bg-black/75 px-1 text-[11px] text-white tabular-nums">{l.duracao}</span>}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 block text-[15px] leading-snug font-semibold">{l.titulo}</span>
+                    <span className="block text-[13px] text-muted">{extenso(l.data, false)}</span>
+                    {l.data === data && <span className="block text-[13px] font-semibold text-gold">Mesmo dia do culto</span>}
+                  </span>
+                  <span aria-hidden="true" className={`size-5 shrink-0 rounded-full bg-surface ${anel(on)}`} />
                 </button>
-                <button type="button" onClick={() => mover(i, 1)} disabled={i === selecionadas.length - 1} aria-label={`Descer ${s.nome}`} className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-ground disabled:opacity-30">
-                  <IconDown size={16} />
-                </button>
-                <button type="button" onClick={() => setSelecionadas((l) => l.filter((x) => x.id !== s.id))} aria-label={`Remover ${s.nome}`} className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-ground">
-                  <IconX size={16} />
-                </button>
-              </li>
-            ))}
-          </ol>
+              );
+            })}
+            <button type="button" role="radio" aria-checked={live === 'outro'} onClick={() => setLive('outro')} className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 text-left ${opcao(live === 'outro')}`}>
+              <span className="flex w-[80px] shrink-0 justify-center text-muted"><IconLink size={22} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold">Outro link</span>
+                <span className="block text-[13px] text-muted">Para uma live mais antiga ou de outro canal</span>
+              </span>
+              <span aria-hidden="true" className={`size-5 shrink-0 rounded-full bg-surface ${anel(live === 'outro')}`} />
+            </button>
+          </div>
+        ) : null}
+        {(!temLives || live === 'outro') && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="outroLink" className="text-sm text-muted">{temLives ? 'Cole ou digite o link do YouTube' : 'Cole o link da live no YouTube'}</label>
+            <input
+              id="outroLink"
+              type="url"
+              inputMode="url"
+              placeholder="https://youtube.com/live/…"
+              value={outroLink}
+              onChange={(ev) => setOutroLink(ev.target.value)}
+              aria-invalid={!!mostrarErroLive}
+              aria-describedby="live-erro"
+              className={`input ${mostrarErroLive ? 'border-2 border-warn-line' : ''}`}
+            />
+          </div>
         )}
-        <Erro id="musicas-erro" msg={e.musicas} />
-      </div>
+        <Erro id="live-erro" msg={(tentou && erroLive) || e.linkLive || undefined} />
+      </section>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="linkLive" className="label">Link da live (YouTube)</label>
-        <input id="linkLive" name="linkLive" type="url" inputMode="url" defaultValue={inicial?.linkLive ?? ''} placeholder="https://youtube.com/live/…" aria-invalid={!!e.linkLive} aria-describedby="link-erro" className="input" />
-        <Erro id="link-erro" msg={e.linkLive} />
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="observacoes" className="label">Observações <span className="font-normal text-muted">(opcional)</span></label>
-        <textarea id="observacoes" name="observacoes" rows={3} defaultValue={inicial?.observacoes ?? ''} placeholder="Ex.: participação do coral jovem" className="resize-y rounded-[10px] border border-field bg-white px-3.5 py-3 text-base outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20 lg:text-[15px]" />
-      </div>
+      <details open={!!inicial?.observacoes} className="text-[15px]">
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-link">Adicionar observações (opcional)</summary>
+        <textarea
+          name="observacoes"
+          rows={3}
+          aria-label="Observações"
+          defaultValue={inicial?.observacoes ?? ''}
+          placeholder="Por exemplo, a participação do coral"
+          className="mt-2 w-full resize-y rounded-[10px] border border-field bg-surface px-3.5 py-3 text-base outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/25"
+        />
+      </details>
 
-      {estado.ok && estado.msg && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">✓ {estado.msg}</p>}
-      {Object.keys(e).length > 0 && <p role="alert" className="text-sm text-warn">Confira os campos destacados.</p>}
+      {estado.ok && estado.msg && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">{estado.msg}</p>}
 
-      <div className="flex flex-col-reverse gap-2.5 border-line-soft sm:flex-row sm:justify-end lg:border-t lg:pt-5">
-        <Link href="/repertorio/cadastro-apresentacoes" className="btn-secondary">{inicial ? 'Cancelar' : 'Limpar'}</Link>
+      <div className="sticky bottom-[76px] z-10 -mx-4 flex flex-col-reverse gap-2.5 border-t border-line bg-ground/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:pb-0 lg:backdrop-blur-none">
+        {inicial && <Link href="/repertorio/cadastro-apresentacoes" className="btn-secondary">Cancelar</Link>}
         <button type="submit" disabled={enviando} className="btn-primary h-[52px] lg:h-12">
-          {enviando ? 'Salvando…' : 'Salvar apresentação'}
+          {rotuloSalvar}
         </button>
       </div>
     </form>

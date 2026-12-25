@@ -9,6 +9,7 @@ import { exigirModulo } from '@/core/auth';
 import { dataValida } from '@/lib/datas';
 import { dentroDoLimite } from '@/core/limite';
 import type { Estado } from '@/lib/estado';
+import { ehLinkYoutube, normalizarLink } from '@/lib/youtube-link';
 
 const esquema = z
   .object({
@@ -20,8 +21,9 @@ const esquema = z
     linkLive: z
       .string()
       .trim()
-      .max(500)
-      .refine((v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v), 'Use um link do YouTube'),
+      .min(1, 'Escolha a live do culto ou cole o link')
+      .max(500, 'Link muito longo')
+      .refine(ehLinkYoutube, 'Esse link não é do YouTube'),
     observacoes: z.string().trim().max(2000).optional(),
   })
   .refine((v) => v.tipoCulto !== 'OUTRO' || !!v.tipoCultoOutro, { path: ['tipoCultoOutro'], message: 'Descreva o tipo do culto' });
@@ -53,7 +55,7 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
     data: v.data,
     tipoCulto: v.tipoCulto,
     tipoCultoOutro: v.tipoCulto === 'OUTRO' ? v.tipoCultoOutro! : null,
-    linkLive: v.linkLive || null,
+    linkLive: normalizarLink(v.linkLive),
     observacoes: v.observacoes || null,
   };
 
@@ -70,7 +72,7 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
 
   if (v.id) redirect('/repertorio/cadastro-apresentacoes?salvo=1');
   refresh();
-  return { ok: true, msg: 'Apresentação salva', versao: Date.now() };
+  return { ok: true, msg: `Culto de ${v.data.slice(8, 10)}/${v.data.slice(5, 7)} salvo.`, versao: Date.now() };
 }
 
 export async function excluirApresentacao(form: FormData) {

@@ -37,7 +37,7 @@ async function Usuarios({ searchParams }: { searchParams: PageProps<'/admin/usua
       key={href}
       href={href}
       aria-current={on ? 'true' : undefined}
-      className={`flex h-10 flex-1 items-center justify-center rounded-lg px-3.5 text-sm lg:h-9 lg:flex-none ${on ? 'bg-white font-semibold shadow-[0_1px_2px_rgba(18,24,38,.08)]' : 'text-[#3b4354]'}`}
+      className={`flex h-10 flex-1 items-center justify-center rounded-lg px-3.5 text-sm lg:h-9 lg:flex-none ${on ? 'bg-surface font-semibold shadow-sm' : 'text-ink-2'}`}
     >
       {rotulo}
     </Link>
@@ -63,7 +63,7 @@ async function Usuarios({ searchParams }: { searchParams: PageProps<'/admin/usua
         <section className="flex flex-col gap-2 lg:card lg:gap-0 lg:overflow-hidden">
           {colunas.length > 1 && (
             <div className="lg:border-b lg:border-line lg:p-4">
-              <nav aria-label="Filtrar por funcionalidade" className="flex rounded-[10px] bg-[#e9ecf3] p-1 lg:inline-flex lg:bg-[#f1f3f8]">
+              <nav aria-label="Filtrar por funcionalidade" className="flex rounded-[10px] bg-subtle p-1 lg:inline-flex lg:bg-subtle">
                 {aba('/admin/usuarios', `Todos · ${todos.length}`, !filtro)}
                 {colunas.map((m) => aba(`/admin/usuarios?modulo=${m.id}`, `${m.nome} · ${conta(m.id)}`, filtro === m.id))}
               </nav>
@@ -71,7 +71,7 @@ async function Usuarios({ searchParams }: { searchParams: PageProps<'/admin/usua
           )}
           <div className="lg:overflow-x-auto">
             <ul className="flex flex-col gap-2 lg:min-w-[760px] lg:gap-0">
-              <li aria-hidden="true" style={{ gridTemplateColumns: cols }} className="hidden gap-3 border-b border-line bg-[#f8f9fc] px-4 py-3 text-xs font-semibold tracking-wide text-muted uppercase lg:grid">
+              <li aria-hidden="true" style={{ gridTemplateColumns: cols }} className="hidden gap-3 border-b border-line bg-subtle px-4 py-3 text-xs font-semibold tracking-wide text-muted uppercase lg:grid">
                 <span>Usuário</span>
                 {colunas.map((m) => <span key={m.id}>{m.nome}</span>)}
                 <span>Último acesso</span>
@@ -87,7 +87,7 @@ async function Usuarios({ searchParams }: { searchParams: PageProps<'/admin/usua
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`font-semibold ${u.nome ? '' : 'text-muted'}`}>{u.nome || 'Aguardando primeiro acesso'}</span>
-                          {u.adminGeral && <span className="rounded-full bg-night px-2 py-0.5 text-xs font-semibold text-white">Admin geral</span>}
+                          {u.adminGeral && <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-ground">Admin geral</span>}
                         </div>
                         <div className="truncate text-[13px] text-muted lg:text-sm">{u.email}</div>
                         <div className="mt-1 text-xs text-muted lg:hidden">Último acesso: {ultimoAcesso(u.ultimoAcesso)}</div>
@@ -117,7 +117,7 @@ async function Usuarios({ searchParams }: { searchParams: PageProps<'/admin/usua
                           <input type="hidden" name="id" value={u.id} />
                           <BotaoConfirmar
                             mensagem={eu.adminGeral ? `Remover ${u.email}? A pessoa não vai mais conseguir entrar.` : `Tirar os acessos de ${u.email} às funcionalidades que você gerencia?`}
-                            className="h-9 cursor-pointer rounded-lg border border-field bg-white px-3.5 text-sm text-warn hover:bg-warn-soft"
+                            className="h-9 cursor-pointer rounded-lg border border-field bg-surface px-3.5 text-sm text-warn hover:bg-warn-soft"
                           >
                             Remover
                           </BotaoConfirmar>

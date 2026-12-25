@@ -36,7 +36,7 @@ export default function Login(props: PageProps<'/login'>) {
       </Suspense>
       <BrandMark size={64} />
       <div>
-        <h1 className="font-display text-[30px] leading-tight font-bold">Sistema Canaã</h1>
+        <h1 className="font-display text-[30px] leading-tight font-semibold">Sistema Canaã</h1>
         <p className="mt-2.5 text-base leading-relaxed text-muted">
           Entre com sua conta Google para usar as funcionalidades liberadas para você.
         </p>
