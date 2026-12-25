@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro de apresentações · desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4f6fa}
+a{color:#2f3b8f}a:hover{color:#1e2766}
+</style>
+</helmet>
+<div style="min-height: 1120px; background: #f4f6fa; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <div style="flex: 0 0 248px; background: #141a33">
+    <dc-import name="SidebarDesktop" ativo="cadastro" hint-size="248px,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px">
+    <header>
+      <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b6475; margin-bottom: 6px">Repertório</div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; line-height: 1.2; font-weight: 700">Cadastro de apresentações</h1>
+      <p style="margin: 6px 0 0; font-size: 16px; color: #5b6475">Registre o que a banda tocou em cada culto.</p>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <form style="flex: 3 1 520px; min-width: 0; background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; gap: 24px">
+          <div style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 8px">
+            <label for="data" style="font-size: 14px; font-weight: 600">Data do culto</label>
+            <input id="data" type="date" value="2026-12-13" style="box-sizing: border-box; height: 44px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px; font: 15px Inter, sans-serif; color: #121826">
+          </div>
+          <fieldset style="flex: 1 1 300px; border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">Tipo do culto</legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <sc-for list="{{tipos}}" as="t" hint-placeholder-count="4">
+                <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.ativo}}" style="height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; font: 14px Inter, sans-serif; cursor: pointer; border: 1px solid {{t.borda}}; background: {{t.bg}}; color: {{t.fg}}; font-weight: {{t.peso}}">
+                  <span style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; border: {{t.anel}}; background: #ffffff"></span>
+                  {{t.rotulo}}
+                </button>
+              </sc-for>
+            </div>
+          </fieldset>
+        </div>
+
+        <sc-if value="{{outro}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="outro" style="font-size: 14px; font-weight: 600">Qual culto?</label>
+            <input id="outro" type="text" placeholder="Ex.: Culto de jovens" style="box-sizing: border-box; height: 44px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px; font: 15px Inter, sans-serif">
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div>
+            <label for="busca" style="font-size: 14px; font-weight: 600">Músicas tocadas</label>
+            <div style="font-size: 13px; color: #5b6475; margin-top: 2px">Inclua o hino da harpa e a música principal, na ordem em que foram tocadas.</div>
+          </div>
+          <input id="busca" type="search" placeholder="Buscar música pelo nome ou número…" style="box-sizing: border-box; height: 44px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px; font: 15px Inter, sans-serif">
+          <ol style="list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{musicas}}" as="m" hint-placeholder-count="3">
+              <li style="display: flex; align-items: center; gap: 12px; border: 1px solid #e2e6ee; border-radius: 10px; padding: 8px 8px 8px 12px">
+                <span style="width: 24px; height: 24px; border-radius: 999px; background: #eef0fc; color: #1e2766; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{m.ordem}}</span>
+                <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{{m.nome}}</span>
+                <button type="button" aria-label="Subir" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #5b6475; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+                <button type="button" aria-label="Descer" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #5b6475; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                <button type="button" aria-label="Remover" style="width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #5b6475; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+              </li>
+            </sc-for>
+          </ol>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="live" style="font-size: 14px; font-weight: 600">Link da live (YouTube)</label>
+          <input id="live" type="url" placeholder="https://youtube.com/live/…" style="box-sizing: border-box; height: 44px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px; font: 15px Inter, sans-serif">
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="obs" style="font-size: 14px; font-weight: 600">Observações <span style="font-weight: 400; color: #5b6475">(opcional)</span></label>
+          <textarea id="obs" rows="3" placeholder="Ex.: participação do coral jovem" style="box-sizing: border-box; border: 1px solid #d5dae4; border-radius: 10px; padding: 12px 14px; font: 15px Inter, sans-serif; resize: vertical"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #edf0f5; padding-top: 20px">
+          <button type="button" style="height: 44px; padding: 0 20px; border: 1px solid #d5dae4; border-radius: 10px; background: #ffffff; color: #121826; font: 15px Inter, sans-serif; cursor: pointer">Limpar</button>
+          <button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #3b4bc8; color: #ffffff; font: 600 15px Inter, sans-serif; cursor: pointer">Salvar apresentação</button>
+        </div>
+      </form>
+
+      <aside style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 700">Últimas apresentações</h2>
+        <sc-for list="{{ultimas}}" as="u" hint-placeholder-count="4">
+          <article style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700">{{u.data}}</span>
+              <span style="height: 24px; display: inline-flex; align-items: center; border-radius: 6px; background: #f1f3f8; padding: 0 8px; font-size: 12px; font-weight: 600; color: #3b4354">{{u.tipo}}</span>
+              <a href="Cadastro.dc.html" style="margin-left: auto; font-size: 14px; font-weight: 600; text-decoration: none">Editar</a>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5b6475">{{u.musicas}}</p>
+          </article>
+        </sc-for>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tipo: 'DOMINGO' };
+  }
+  renderVals() {
+    const tipo = this.state.tipo;
+    const tipos = [
+      ['DOMINGO', 'Domingo'], ['SANTA_CEIA', 'Santa Ceia'], ['CONGRESSO', 'Congresso'], ['OUTRO', 'Outro'],
+    ].map(([id, rotulo]) => {
+      const on = id === tipo;
+      return {
+        rotulo, ativo: on ? 'true' : 'false',
+        borda: on ? '#3b4bc8' : '#d5dae4',
+        bg: on ? '#eef0fc' : '#ffffff',
+        fg: on ? '#1e2766' : '#121826',
+        peso: on ? '600' : '400',
+        anel: on ? '4px solid #3b4bc8' : '1.5px solid #8a93a6',
+        pick: () => this.setState({ tipo: id }),
+      };
+    });
+    const musicas = ['Porque Ele Vive (HC 545)', 'Fidelidade', 'Autor da Minha Fé'].map((nome, i) => ({ ordem: i + 1, nome }));
+    const ultimas = [
+      { data: 'Dom, 13/12/2026', tipo: 'Domingo', musicas: 'Porque Ele Vive (HC 545) · Descansarei · A Conquista do Paraíso' },
+      { data: 'Dom, 06/12/2026', tipo: 'Santa Ceia', musicas: 'Tu és Fiel (HC 535) · Aleluia (Hallelujah) · Via Dolorosa' },
+      { data: 'Dom, 29/11/2026', tipo: 'Domingo', musicas: 'Firme nas Promessas (HC 107) · Autor da Minha Fé · Um Nome' },
+      { data: 'Sáb, 22/11/2026', tipo: 'Congresso', musicas: 'Os Guerreiros (HC 212) · A Melhor Coisa que Já Fiz · Fibra de Herói' },
+    ];
+    return { tipos, outro: tipo === 'OUTRO', musicas, ultimas };
+  }
+}
+</script>
+</body>
+</html>

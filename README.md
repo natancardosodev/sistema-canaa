@@ -11,6 +11,8 @@ e vê só as funcionalidades liberadas para ela.
 Rotas gerais: `/` (Início, com as funcionalidades liberadas), `/menu` (menu do celular) e
 `/admin/usuarios` (usuários e acessos).
 
+**Protótipo das telas** (atual e proposta, desktop e celular): [docs/prototipo](docs/prototipo/README.md).
+
 ### Permissões
 
 - **Admin geral** (e-mails de `ADMIN_EMAILS`): acessa tudo e gerencia todos os usuários.

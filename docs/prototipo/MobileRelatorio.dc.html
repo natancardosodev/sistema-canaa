@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2f3b8f}a:hover{color:#1e2766}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #f4f6fa; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: 0 0 auto; min-height: 72px; box-sizing: border-box; background: #141a33; color: #ffffff; display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 20px">
+    <span style="width: 36px; height: 36px; border-radius: 10px; background: #3b4bc8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15v3M12 10v8M17 6v12"></path></svg>
+    </span>
+    <div>
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #aeb5d6">Repertório</div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700">Relatório</h1>
+    </div>
+  </header>
+
+  <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <label for="mper" style="font-size: 14px; font-weight: 600">Período</label>
+      <select id="mper" style="flex: 1; height: 48px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 12px; background: #ffffff; font: 16px Inter, sans-serif"><option>Este ano</option><option>Últimos 3 meses</option><option>Últimos 12 meses</option><option>Todo o histórico</option></select>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 14px">
+        <div style="font-size: 13px; color: #5b6475">Cultos registrados</div>
+        <div style="margin-top: 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 700">48</div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 14px">
+        <div style="font-size: 13px; color: #5b6475">Músicas tocadas</div>
+        <div style="margin-top: 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 700">33 <span style="font-family: Inter, sans-serif; font-size: 14px; font-weight: 500; color: #5b6475">de 41</span></div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 14px">
+        <div style="font-size: 13px; color: #5b6475">Execuções no período</div>
+        <div style="margin-top: 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 700">142</div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 14px">
+        <div style="font-size: 13px; color: #5b6475">Mais tocada</div>
+        <div style="margin-top: 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 16px; line-height: 1.25; font-weight: 700">Aleluia (Hallelujah)</div>
+        <div style="font-size: 12px; color: #5b6475">9 vezes</div>
+      </div>
+    </div>
+
+    <section style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 700">Top 10 mais tocadas</h2>
+      <sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{t.nome}}</span><span style="font-weight: 700">{{t.vezes}}</span></div>
+          <div style="height: 8px; border-radius: 999px; background: #edf0f5"><div style="height: 8px; border-radius: 999px; background: #3b4bc8; width: {{t.largura}}"></div></div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 700">Há mais tempo sem tocar</h2>
+      <p style="margin: 0 0 6px; font-size: 14px; color: #5b6475">Ideias para variar o repertório</p>
+      <div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid #edf0f5; font-size: 15px"><span>A Grande Viagem</span><span style="font-size: 14px; font-weight: 600; color: #9a3412">nunca</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid #edf0f5; font-size: 15px"><span>Consolador</span><span style="font-size: 14px; font-weight: 600; color: #9a3412">nunca</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid #edf0f5; font-size: 15px"><span>Além do Rio Azul</span><span style="font-size: 14px; font-weight: 600; color: #9a3412">há 6 meses</span></div>
+    </section>
+  </div>
+
+  <div style="flex: 0 0 auto">
+    <dc-import name="AbasMobile" ativo="relatorio" hint-size="390px,68px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const top = [['Aleluia (Hallelujah)', 9], ['Descansarei', 7], ['A Conquista do Paraíso', 6], ['Fidelidade', 6], ['Autor da Minha Fé', 5]]
+      .map(([nome, vezes]) => ({ nome, vezes, largura: Math.round((vezes / 9) * 100) + '%' }));
+    return { top };
+  }
+}
+</script>
+</body>
+</html>

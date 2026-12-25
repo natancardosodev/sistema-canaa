@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Proposta · Músicas celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--fundo:#f2f4f1;--sup:#ffffff;--tinta:#1c2127;--suave:#59616b;--linha:#d9ded6;--linha2:#e6e9e3;--campo:#c9cfc6;--prim:#2b3a9f;--prim-t:#ffffff;--link:#2b3a9f;--ouro:#8a5a0f;--ponto:#c08a2b;--ativo:#e2e6f7;--ativo-t:#1d2870;--avatar:#dfe3dc;--sombra:0 10px 30px rgba(28,33,39,.16);--erro:#b42318;--erro-fundo:#fdecea;--toast:#1c2127;--toast-t:#ffffff;color-scheme:light}
+.t-escuro{--fundo:#12161b;--sup:#1b2027;--tinta:#e7eae6;--suave:#a3abb4;--linha:#2c333c;--linha2:#252b33;--campo:#3a424c;--prim:#4b5bd6;--prim-t:#ffffff;--link:#aab5ff;--ouro:#e0b25c;--ponto:#c99a3e;--ativo:#262f5e;--ativo-t:#d3d9ff;--avatar:#2c333c;--sombra:0 10px 30px rgba(0,0,0,.55);--erro:#ff8f84;--erro-fundo:#3a1d1b;--toast:#e7eae6;--toast-t:#12161b;color-scheme:dark}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+</style>
+</helmet>
+<div class="{{tema}}" style="position: relative; width: 390px; height: 844px; background: var(--fundo); color: var(--tinta); font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <sc-if value="{{menuAberto}}" hint-placeholder-val="{{ false }}">
+    <div id="painelConta" style="position: absolute; top: 80px; right: 16px; z-index: 10; width: 268px; box-sizing: border-box; background: var(--sup); border: 1px solid var(--linha); border-radius: 12px; box-shadow: var(--sombra); padding: 12px; display: flex; flex-direction: column; gap: 2px">
+      <div style="padding: 4px 8px 10px; line-height: 1.3"><div style="font-size: 16px; font-weight: 600">Maria Lima</div><div style="font-size: 14px; color: var(--suave)">Admin geral</div></div>
+      <div role="group" aria-labelledby="aparencia" style="display: flex; flex-direction: column; gap: 2px">
+        <div id="aparencia" style="padding: 4px 8px 6px; font-size: 14px; font-weight: 600; color: var(--suave)">Aparência</div>
+        <sc-for list="{{temas}}" as="t" hint-placeholder-count="3">
+          <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; font: 16px 'Source Sans 3', sans-serif; text-align: left; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}; font-weight: {{t.peso}}">
+            <span style="flex: 1">{{t.rotulo}}</span>
+            <sc-if value="{{t.sel}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></sc-if>
+          </button>
+        </sc-for>
+        <div style="padding: 2px 10px 8px; font-size: 13px; color: var(--suave)">{{agora}}</div>
+      </div>
+      <div style="height: 1px; background: var(--linha); margin: 4px 0"></div>
+      <a href="PropostaMobileMenu.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; font-size: 16px; color: var(--tinta); text-decoration: none">Menu completo</a>
+      <a href="MobileLogin.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; font-size: 16px; color: var(--tinta); text-decoration: none">Sair</a>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{modoLista}}" hint-placeholder-val="{{ true }}">
+    <header style="flex: 0 0 auto; padding: 24px 20px 10px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="flex: 1; min-width: 0">
+          <h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 30px; line-height: 1.15; font-weight: 600">Músicas</h1>
+          <p style="margin: 2px 0 0; font-size: 15px; color: var(--suave)">{{resumo}}</p>
+        </div>
+        <button type="button" aria-label="Nova música" style="width: 44px; height: 44px; border: 1px solid var(--link); border-radius: 10px; background: var(--sup); color: var(--link); cursor: pointer; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+        <button type="button" onClick="{{alternarMenu}}" aria-expanded="{{menuAria}}" aria-controls="painelConta" aria-label="Conta e aparência" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 999px; background: var(--avatar); color: var(--tinta); font: 600 14px 'Source Sans 3', sans-serif; cursor: pointer; box-shadow: {{anelAvatar}}">ML</button>
+      </div>
+      <input type="search" aria-label="Buscar música" placeholder="Buscar pelo nome ou número" value="{{busca}}" onChange="{{digitar}}" style="box-sizing: border-box; height: 48px; border: 1px solid var(--campo); border-radius: 10px; padding: 0 14px; background: var(--sup); color: var(--tinta); font: 16px 'Source Sans 3', sans-serif">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div role="group" aria-label="Situação" style="display: flex; gap: 6px; flex: 1">
+          <sc-for list="{{situacoes}}" as="o" hint-placeholder-count="3">
+            <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 40px; padding: 0 12px; border-radius: 999px; font: 15px 'Source Sans 3', sans-serif; cursor: pointer; border: 1px solid {{o.borda}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: {{o.peso}}">{{o.rotulo}}</button>
+          </sc-for>
+        </div>
+        <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="ordenar">Ordenar</label>
+        <select id="ordenar" onChange="{{ordenar}}" style="height: 40px; max-width: 120px; border: 1px solid var(--campo); border-radius: 10px; padding: 0 8px; background: var(--sup); color: var(--tinta); font: 15px 'Source Sans 3', sans-serif">
+          <option value="numero">Número</option>
+          <option value="tempo">Mais tempo sem tocar</option>
+        </select>
+      </div>
+      <button type="button" onClick="{{entrarReorg}}" style="align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--link); font: 600 15px 'Source Sans 3', sans-serif; cursor: pointer">Reorganizar a numeração</button>
+    </header>
+
+    <ul onScroll="{{rolar}}" aria-label="Lista de músicas" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 20px 16px">
+      <sc-for list="{{linhas}}" as="m" hint-placeholder-count="8">
+        <li style="border-top: 1px solid var(--linha)">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; opacity: {{m.opacidade}}">
+            <span style="width: 26px; font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums">{{m.numero}}</span>
+            <div style="flex: 1; min-width: 0">
+              <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.25">{{m.nome}}</div>
+              <div style="font-size: 14px; color: {{m.cor}}">{{m.info}}</div>
+            </div>
+            <button type="button" onClick="{{m.abrir}}" aria-expanded="{{m.abertoAria}}" aria-label="Ações para {{m.nome}}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: {{m.bgAcoes}}; color: var(--suave); cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+          </div>
+          <sc-if value="{{m.aberto}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; padding: 0 0 12px 38px">
+              <button type="button" style="height: 40px; padding: 0 14px; border: 1px solid var(--campo); border-radius: 10px; background: var(--sup); color: var(--tinta); font: 15px 'Source Sans 3', sans-serif; cursor: pointer">Editar nome</button>
+              <button type="button" onClick="{{m.alternarAtivo}}" style="height: 40px; padding: 0 14px; border: 1px solid {{m.bordaAtivo}}; border-radius: 10px; background: var(--sup); color: {{m.corAtivo}}; font: 600 15px 'Source Sans 3', sans-serif; cursor: pointer">{{m.rotuloAtivo}}</button>
+            </div>
+          </sc-if>
+        </li>
+      </sc-for>
+      <sc-if value="{{carregando}}" hint-placeholder-val="{{ false }}">
+        <li style="padding: 16px 0; text-align: center; font-size: 14px; color: var(--suave)">Carregando mais músicas…</li>
+      </sc-if>
+      <sc-if value="{{fim}}" hint-placeholder-val="{{ false }}">
+        <li style="padding: 16px 0; border-top: 1px solid var(--linha); text-align: center; font-size: 14px; color: var(--suave)">{{fimTexto}}</li>
+      </sc-if>
+    </ul>
+
+    <sc-if value="{{temToast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 84px; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 12px; background: var(--toast); color: var(--toast-t); box-shadow: var(--sombra)">
+        <span style="flex: 1; font-size: 15px">{{toast}}</span>
+        <button type="button" onClick="{{desfazer}}" style="height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--toast-t); font: 700 15px 'Source Sans 3', sans-serif; text-decoration: underline; cursor: pointer">Desfazer</button>
+      </div>
+    </sc-if>
+
+    <nav aria-label="Menu principal" style="flex: 0 0 68px; display: flex; background: var(--sup); border-top: 1px solid var(--linha)">
+      <a href="PropostaMobileInicio.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; color: var(--suave); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>Início</a>
+      <a href="PropostaMobileRegistrar.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; color: var(--suave); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Registrar</a>
+      <a href="PropostaMobileMusicas.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 600; color: var(--link); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>Músicas</a>
+      <a href="PropostaMobileRelatorio.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; color: var(--suave); text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15v3M12 10v8M17 6v12"></path></svg>Relatório</a>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{modoReorg}}" hint-placeholder-val="{{ false }}">
+    <header style="flex: 0 0 auto; padding: 24px 20px 12px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--linha)">
+      <h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">Reorganizar a numeração</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--suave)">Digite o novo número ou use as setas. As outras músicas sobem ou descem sozinhas para abrir espaço.</p>
+    </header>
+    <ol aria-label="Numeração das músicas" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 12px 12px 20px">
+      <sc-for list="{{reorg}}" as="r" hint-placeholder-count="8">
+        <li style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linha2); background: {{r.bg}}">
+          <input type="text" inputmode="numeric" aria-label="Número de {{r.nome}}" value="{{r.campo}}" onChange="{{r.digitar}}" onBlur="{{r.aplicar}}" onKeyDown="{{r.tecla}}" style="width: 56px; height: 44px; box-sizing: border-box; border: 1px solid {{r.borda}}; border-radius: 8px; background: var(--sup); color: var(--tinta); text-align: center; font: 600 17px 'Source Sans 3', sans-serif; font-variant-numeric: tabular-nums">
+          <div style="flex: 1; min-width: 0">
+            <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.25">{{r.nome}}</div>
+            <sc-if value="{{r.mudou}}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; color: var(--ouro)">{{r.antes}}</div>
+            </sc-if>
+          </div>
+          <button type="button" onClick="{{r.subir}}" disabled="{{r.primeira}}" aria-label="Subir {{r.nome}}" style="width: 40px; height: 44px; border: 0; background: transparent; color: var(--suave); cursor: pointer; opacity: {{r.opSubir}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg></button>
+          <button type="button" onClick="{{r.descer}}" disabled="{{r.ultima}}" aria-label="Descer {{r.nome}}" style="width: 40px; height: 44px; border: 0; background: transparent; color: var(--suave); cursor: pointer; opacity: {{r.opDescer}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+        </li>
+      </sc-for>
+    </ol>
+    <div style="flex: 0 0 auto; display: flex; gap: 10px; padding: 12px 20px 20px; border-top: 1px solid var(--linha); background: var(--fundo)">
+      <button type="button" onClick="{{cancelarReorg}}" style="height: 52px; padding: 0 18px; border: 1px solid var(--campo); border-radius: 12px; background: var(--sup); color: var(--tinta); font: 16px 'Source Sans 3', sans-serif; cursor: pointer">Cancelar</button>
+      <button type="button" onClick="{{salvarReorg}}" disabled="{{semMudanca}}" style="flex: 1; height: 52px; border: 0; border-radius: 12px; background: var(--prim); color: var(--prim-t); font: 600 16px 'Source Sans 3', sans-serif; cursor: pointer; opacity: {{opSalvar}}">{{rotuloSalvar}}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const CATALOGO = ['A Conquista do Paraíso', 'A Dor de Lázaro', 'A Grande Viagem', 'A Melhor Coisa que Já Fiz',
+  'Aleluia (Hallelujah)', 'Além do Rio Azul', 'Autor da Minha Fé', 'Canção do Céu', 'Consolador',
+  'Descansarei', 'Dias de Elias', 'Ditosa Cidade', 'Do Jeito que Eu Sou', 'És', 'Eu Te Louvo (HC 10)',
+  'Fibra de Herói', 'Fidelidade', 'Firme nas Promessas (HC 107)', 'Hino Nacional Brasileiro',
+  'Draw Me Close', 'Não Ceda', 'Noite de Paz (HC 120)', 'O Escudo', 'O Homem de Branco',
+  'Oferta Agradável a Ti', 'Os Guerreiros (HC 212)', 'Primeiro Amor', 'Primeiro Natal', 'Bendito Serei',
+  'Tu és Fiel (HC 535)', 'Um Vaso Novo', 'Vencendo Vem Jesus (HC 525)', 'Via Dolorosa',
+  'Porque Ele Vive (HC 545)', 'Tá Chorando Porquê?', 'Tu és Soberano', 'Um Nome', 'Há um Porquê',
+  'Ele é Exaltado', 'Faraó ou Deus', 'Vem Chegando o Natal'];
+const NUNCA = ['A Grande Viagem', 'Consolador', 'Ditosa Cidade', 'Faraó ou Deus'];
+const INATIVAS = ['Hino Nacional Brasileiro', 'Draw Me Close'];
+const LOTE = 15;
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const musicas = CATALOGO.map((nome, i) => ({
+      id: i + 1, numero: i + 1, nome,
+      ativo: !INATIVAS.includes(nome),
+      vezes: NUNCA.includes(nome) ? 0 : 1 + ((i * 7) % 9),
+      dias: NUNCA.includes(nome) ? 9999 : 5 + ((i * 37) % 260),
+    }));
+    this.state = { musicas, situacao: 'ativas', ordem: 'numero', busca: '', visiveis: LOTE, carregando: false, aberto: null, toast: null, reorg: null, campos: {} };
+    this.iniciarTema();
+  }
+  iniciarTema() {
+    let pref = 'sistema';
+    try { pref = window.localStorage.getItem('canaa-tema') || 'sistema'; } catch (e) {}
+    this.mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    this.state = { ...(this.state || {}), pref, sistemaEscuro: !!(this.mq && this.mq.matches), menu: false };
+    this.onMq = (e) => this.setState({ sistemaEscuro: e.matches });
+    this.onStorage = (e) => { if (e.key === 'canaa-tema') this.setState({ pref: e.newValue || 'sistema' }); };
+  }
+  componentDidMount() {
+    if (this.mq && this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+    window.addEventListener('storage', this.onStorage);
+  }
+  componentWillUnmount() {
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+    window.removeEventListener('storage', this.onStorage);
+    clearTimeout(this.tCarga); clearTimeout(this.tToast);
+  }
+  escolher(p) {
+    try { window.localStorage.setItem('canaa-tema', p); } catch (e) {}
+    this.setState({ pref: p });
+  }
+  temaVals() {
+    const { pref, sistemaEscuro, menu } = this.state;
+    const escuro = pref === 'escuro' || (pref === 'sistema' && sistemaEscuro);
+    const temas = [['sistema', 'Igual ao aparelho'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([id, rotulo]) => {
+      const on = id === pref;
+      return { rotulo, sel: on, on: on ? 'true' : 'false', bg: on ? 'var(--ativo)' : 'transparent', fg: on ? 'var(--ativo-t)' : 'var(--tinta)', peso: on ? '600' : '400', pick: () => this.escolher(id) };
+    });
+    return {
+      tema: escuro ? 't-escuro' : 't-claro', temas,
+      agora: pref === 'sistema' ? (escuro ? 'Seu aparelho está no modo escuro' : 'Seu aparelho está no modo claro') : 'Vale para este aparelho',
+      menuAberto: menu, menuAria: menu ? 'true' : 'false',
+      anelAvatar: menu ? '0 0 0 2px var(--link)' : 'none',
+      alternarMenu: () => this.setState({ menu: !this.state.menu }),
+    };
+  }
+  filtradas() {
+    const { musicas, situacao, ordem, busca } = this.state;
+    const simples = (t) => Array.from(t).map((ch) => ch.normalize('NFD')[0].toLowerCase()).join('');
+    const termo = simples(busca.trim());
+    let l = musicas.filter((m) => (situacao === 'ativas' ? m.ativo : situacao === 'inativas' ? !m.ativo : true));
+    if (termo) l = l.filter((m) => simples(m.nome).includes(termo) || String(m.numero) === String(Number(termo)));
+    return [...l].sort((a, b) => (ordem === 'tempo' ? b.dias - a.dias : a.numero - b.numero));
+  }
+  rolar(e) {
+    const el = e && (e.currentTarget || e.target);
+    if (!el || this.state.carregando) return;
+    if (el.scrollTop + el.clientHeight < el.scrollHeight - 80) return;
+    if (this.state.visiveis >= this.filtradas().length) return;
+    this.setState({ carregando: true });
+    clearTimeout(this.tCarga);
+    this.tCarga = setTimeout(() => this.setState({ carregando: false, visiveis: this.state.visiveis + LOTE }), 500);
+  }
+  alternarAtivo(id) {
+    const antes = this.state.musicas;
+    const m = antes.find((x) => x.id === id);
+    const musicas = antes.map((x) => (x.id === id ? { ...x, ativo: !x.ativo } : x));
+    const toast = m.ativo ? `${m.nome} foi inativada e sai do registro de cultos.` : `${m.nome} voltou para as ativas.`;
+    this.setState({ musicas, aberto: null, toast, desfazerPara: antes });
+    clearTimeout(this.tToast);
+    this.tToast = setTimeout(() => this.setState({ toast: null }), 6000);
+  }
+  rel(d) {
+    if (d >= 9999) return '';
+    if (d < 31) return `há ${d} dias`;
+    const m = Math.floor(d / 30.44);
+    return `há ${m} ${m === 1 ? 'mês' : 'meses'}`;
+  }
+  listaVals() {
+    const { situacao, visiveis, carregando, aberto, toast, musicas } = this.state;
+    const todas = this.filtradas();
+    const linhas = todas.slice(0, visiveis).map((m) => {
+      const on = aberto === m.id;
+      const info = !m.ativo ? 'Inativa: não aparece no registro de cultos' : m.vezes === 0 ? 'Nunca tocada' : `${m.vezes} ${m.vezes === 1 ? 'vez' : 'vezes'}, a última ${this.rel(m.dias)}`;
+      return {
+        numero: String(m.numero), nome: m.nome, info,
+        cor: !m.ativo ? 'var(--suave)' : m.vezes === 0 || m.dias > 90 ? 'var(--ouro)' : 'var(--suave)',
+        opacidade: m.ativo ? '1' : '0.75',
+        aberto: on, abertoAria: on ? 'true' : 'false', bgAcoes: on ? 'var(--ativo)' : 'transparent',
+        abrir: () => this.setState({ aberto: on ? null : m.id }),
+        rotuloAtivo: m.ativo ? 'Inativar' : 'Reativar',
+        corAtivo: m.ativo ? 'var(--erro)' : 'var(--link)', bordaAtivo: m.ativo ? 'var(--erro)' : 'var(--link)',
+        alternarAtivo: () => this.alternarAtivo(m.id),
+      };
+    });
+    const nAtivas = musicas.filter((m) => m.ativo).length;
+    const nInativas = musicas.length - nAtivas;
+    const situacoes = [['ativas', 'Ativas'], ['inativas', `Inativas (${nInativas})`], ['todas', 'Todas']].map(([id, rotulo]) => {
+      const on = id === situacao;
+      return { rotulo, on: on ? 'true' : 'false', borda: on ? 'var(--link)' : 'var(--campo)', bg: on ? 'var(--ativo)' : 'var(--sup)', fg: on ? 'var(--ativo-t)' : 'var(--tinta)', peso: on ? '600' : '400',
+        pick: () => this.setState({ situacao: id, visiveis: LOTE, aberto: null }) };
+    });
+    const acabou = visiveis >= todas.length;
+    return {
+      linhas, situacoes, busca: this.state.busca,
+      resumo: `${nAtivas} ativas, ${nInativas} inativas`,
+      carregando, fim: acabou && !carregando,
+      fimTexto: todas.length ? `Fim da lista: ${todas.length} ${todas.length === 1 ? 'música' : 'músicas'}` : 'Nenhuma música encontrada.',
+      rolar: (e) => this.rolar(e),
+      digitar: (e) => this.setState({ busca: e && e.target ? e.target.value : '', visiveis: LOTE }),
+      ordenar: (e) => this.setState({ ordem: e && e.target ? e.target.value : 'numero', visiveis: LOTE }),
+      temToast: !!toast, toast: toast || '',
+      desfazer: () => this.setState({ musicas: this.state.desfazerPara || this.state.musicas, toast: null }),
+      entrarReorg: () => this.setState({ reorg: [...this.state.musicas].sort((a, b) => a.numero - b.numero).map((m) => m.id), campos: {}, aberto: null, menu: false }),
+    };
+  }
+  mover(id, novo) {
+    const l = this.state.reorg.filter((x) => x !== id);
+    const pos = Math.max(1, Math.min(this.state.reorg.length, novo)) - 1;
+    l.splice(pos, 0, id);
+    const campos = { ...this.state.campos };
+    delete campos[id];
+    this.setState({ reorg: l, campos });
+  }
+  reorgVals() {
+    const { reorg, campos, musicas } = this.state;
+    if (!reorg) return { reorg: [], semMudanca: true, opSalvar: '0.5', rotuloSalvar: 'Salvar numeração' };
+    const porId = Object.fromEntries(musicas.map((m) => [m.id, m]));
+    let mudancas = 0;
+    const linhas = reorg.map((id, i) => {
+      const m = porId[id];
+      const novo = i + 1;
+      const mudou = novo !== m.numero;
+      if (mudou) mudancas++;
+      const campo = campos[id] !== undefined ? campos[id] : String(novo);
+      const aplicar = () => {
+        if (this.state.campos[id] === undefined) return;
+        const v = parseInt(this.state.campos[id], 10);
+        if (Number.isFinite(v)) this.mover(id, v);
+        else { const c = { ...this.state.campos }; delete c[id]; this.setState({ campos: c }); }
+      };
+      return {
+        nome: m.nome + (m.ativo ? '' : ' (inativa)'), campo, mudou, antes: `Era o número ${m.numero}`,
+        bg: mudou ? 'var(--ativo)' : 'transparent', borda: mudou ? 'var(--link)' : 'var(--campo)',
+        primeira: i === 0, ultima: i === reorg.length - 1,
+        opSubir: i === 0 ? '0.3' : '1', opDescer: i === reorg.length - 1 ? '0.3' : '1',
+        subir: () => this.mover(id, novo - 1), descer: () => this.mover(id, novo + 1),
+        digitar: (e) => this.setState({ campos: { ...this.state.campos, [id]: e && e.target ? e.target.value.replace(/\D/g, '') : '' } }),
+        aplicar,
+        tecla: (e) => { if (e && e.key === 'Enter') { e.preventDefault(); aplicar(); } },
+      };
+    });
+    return {
+      reorg: linhas, semMudanca: mudancas === 0, opSalvar: mudancas ? '1' : '0.5',
+      rotuloSalvar: mudancas ? `Salvar numeração (${mudancas} ${mudancas === 1 ? 'mudança' : 'mudanças'})` : 'Salvar numeração',
+      cancelarReorg: () => this.setState({ reorg: null, campos: {} }),
+      salvarReorg: () => {
+        const novoNum = Object.fromEntries(this.state.reorg.map((id, i) => [id, i + 1]));
+        const n = this.state.reorg.filter((id, i) => porId[id].numero !== i + 1).length;
+        if (!n) return;
+        this.setState({ musicas: this.state.musicas.map((m) => ({ ...m, numero: novoNum[m.id] })), reorg: null, campos: {},
+          toast: `Numeração salva: ${n} ${n === 1 ? 'música mudou' : 'músicas mudaram'} de número.`, desfazerPara: this.state.musicas, ordem: 'numero' });
+        clearTimeout(this.tToast);
+        this.tToast = setTimeout(() => this.setState({ toast: null }), 6000);
+      },
+    };
+  }
+  renderVals() {
+    const emReorg = !!this.state.reorg;
+    return { ...this.listaVals(), ...this.reorgVals(), ...this.temaVals(), modoLista: !emReorg, modoReorg: emReorg };
+  }
+}
+</script>
+</body>
+</html>

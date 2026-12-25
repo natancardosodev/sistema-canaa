@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Músicas · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2f3b8f}a:hover{color:#1e2766}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; background: #f4f6fa; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: 0 0 auto; min-height: 72px; box-sizing: border-box; background: #141a33; color: #ffffff; display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 20px">
+    <span style="width: 36px; height: 36px; border-radius: 10px; background: #3b4bc8; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+    </span>
+    <div style="flex: 1; min-width: 0">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #aeb5d6">Repertório</div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700">Músicas</h1>
+    </div>
+    <button type="button" style="height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: 10px; background: #ffffff; color: #141a33; font: 600 15px Inter, sans-serif; cursor: pointer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Nova
+    </button>
+  </header>
+
+  <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <label style="position: relative; display: block">
+      <span style="position: absolute; left: 14px; top: 14px; color: #5b6475"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+      <input type="search" aria-label="Buscar música" placeholder="Buscar por número ou nome…" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px 0 44px; background: #ffffff; font: 16px Inter, sans-serif">
+    </label>
+    <div role="group" aria-label="Situação" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #e9ecf3">
+      <sc-for list="{{abas}}" as="aba" hint-placeholder-count="3">
+        <button type="button" onClick="{{aba.pick}}" style="flex: 1; height: 38px; border: 0; border-radius: 8px; font: 600 14px Inter, sans-serif; cursor: pointer; background: {{aba.bg}}; color: {{aba.fg}}; box-shadow: {{aba.sombra}}">{{aba.rotulo}}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 12px; overflow: hidden">
+      <sc-for list="{{linhas}}" as="m" hint-placeholder-count="8">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #edf0f5">
+          <span style="width: 28px; font-size: 13px; color: #5b6475; font-variant-numeric: tabular-nums">{{m.numero}}</span>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 15px; font-weight: 600">{{m.nome}}</div>
+            <div style="font-size: 13px; color: {{m.cor}}">{{m.info}}</div>
+          </div>
+          <button type="button" aria-label="Ações" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #5b6475; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+        </div>
+      </sc-for>
+      <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 40px 20px; text-align: center; font-size: 15px; line-height: 1.5; color: #5b6475">Nenhuma música inativa.</p>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="flex: 0 0 auto">
+    <dc-import name="AbasMobile" ativo="musicas" hint-size="390px,68px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { situacao: 'ativas' };
+  }
+  renderVals() {
+    const s = this.state.situacao;
+    const dados = [
+      ['001', 'A Conquista do Paraíso', 'Tocada 6× · há 6 dias'],
+      ['002', 'A Dor de Lázaro', 'Tocada 2× · há 2 meses'],
+      ['003', 'A Grande Viagem', null],
+      ['004', 'A Melhor Coisa que Já Fiz', 'Tocada 4× · há 27 dias'],
+      ['005', 'Aleluia (Hallelujah)', 'Tocada 9× · há 13 dias'],
+      ['006', 'Além do Rio Azul', 'Tocada 1× · há 6 meses'],
+      ['007', 'Autor da Minha Fé', 'Tocada 5× · há 20 dias'],
+      ['008', 'Canção do Céu', 'Tocada 3× · há 1 mês'],
+      ['009', 'Consolador', null],
+    ];
+    const linhas = s === 'inativas' ? [] : dados.map(([numero, nome, info]) => ({
+      numero, nome, info: info ?? 'Nunca tocada', cor: info ? '#5b6475' : '#9a3412',
+    }));
+    const abas = [
+      { id: 'ativas', rotulo: 'Ativas · 41' }, { id: 'inativas', rotulo: 'Inativas' }, { id: 'todas', rotulo: 'Todas' },
+    ].map((a) => ({
+      ...a,
+      bg: a.id === s ? '#ffffff' : 'transparent',
+      fg: a.id === s ? '#121826' : '#5b6475',
+      sombra: a.id === s ? '0 1px 2px rgba(18,24,38,0.12)' : 'none',
+      pick: () => this.setState({ situacao: a.id }),
+    }));
+    return { abas, linhas, vazio: s === 'inativas' };
+  }
+}
+</script>
+</body>
+</html>

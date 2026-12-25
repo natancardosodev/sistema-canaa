@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gestão de músicas · desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4f6fa}
+a{color:#2f3b8f}a:hover{color:#1e2766}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #f4f6fa; color: #121826; font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <div style="flex: 0 0 248px; background: #141a33">
+    <dc-import name="SidebarDesktop" ativo="musicas" hint-size="248px,860px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px">
+    <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5b6475; margin-bottom: 6px">Repertório</div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 34px; line-height: 1.2; font-weight: 700">Gestão de músicas</h1>
+        <p style="margin: 6px 0 0; font-size: 16px; color: #5b6475">Catálogo usado no cadastro das apresentações · 41 músicas ativas</p>
+      </div>
+      <button type="button" style="height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border: 0; border-radius: 10px; background: #3b4bc8; color: #ffffff; font: 600 15px Inter, sans-serif; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Nova música
+      </button>
+    </header>
+
+    <section style="background: #ffffff; border: 1px solid #e2e6ee; border-radius: 14px; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px 20px; border-bottom: 1px solid #edf0f5">
+        <label style="flex: 1 1 280px; position: relative; display: block">
+          <span style="position: absolute; left: 14px; top: 12px; color: #5b6475">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          </span>
+          <input type="search" aria-label="Buscar música" placeholder="Buscar por número ou nome…" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #d5dae4; border-radius: 10px; padding: 0 14px 0 44px; font: 15px Inter, sans-serif; color: #121826">
+        </label>
+        <div role="group" aria-label="Situação" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1f3f8">
+          <sc-for list="{{abas}}" as="aba" hint-placeholder-count="3">
+            <button type="button" onClick="{{aba.pick}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font: 600 14px Inter, sans-serif; cursor: pointer; background: {{aba.bg}}; color: {{aba.fg}}; box-shadow: {{aba.sombra}}">{{aba.rotulo}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; font-size: 15px">
+          <thead>
+            <tr style="text-align: left; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: #5b6475">
+              <th style="padding: 12px 20px; font-weight: 600; width: 64px">Nº</th>
+              <th style="padding: 12px 8px; font-weight: 600">Nome</th>
+              <th style="padding: 12px 8px; font-weight: 600; width: 90px">Tocada</th>
+              <th style="padding: 12px 8px; font-weight: 600; width: 150px">Última vez</th>
+              <th style="padding: 12px 20px; font-weight: 600; width: 100px; text-align: right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{linhas}}" as="m" hint-placeholder-count="8">
+              <tr style="border-top: 1px solid #edf0f5">
+                <td style="padding: 14px 20px; color: #5b6475; font-variant-numeric: tabular-nums">{{m.numero}}</td>
+                <td style="padding: 14px 8px; font-weight: 600">{{m.nome}}</td>
+                <td style="padding: 14px 8px; color: #3b4354; font-variant-numeric: tabular-nums">{{m.vezes}}</td>
+                <td style="padding: 14px 8px; font-size: 14px; color: {{m.corUltima}}">{{m.ultima}}</td>
+                <td style="padding: 10px 20px; text-align: right; white-space: nowrap">
+                  <button type="button" aria-label="Editar" style="width: 36px; height: 36px; border: 1px solid #e2e6ee; border-radius: 8px; background: #ffffff; color: #3b4354; cursor: pointer; display: inline-flex; align-items: center; justify-content: center">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                  </button>
+                  <button type="button" aria-label="Inativar" style="width: 36px; height: 36px; margin-left: 6px; border: 1px solid #e2e6ee; border-radius: 8px; background: #ffffff; color: #3b4354; cursor: pointer; display: inline-flex; align-items: center; justify-content: center">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"></path></svg>
+                  </button>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 48px 20px; text-align: center; font-size: 15px; color: #5b6475">Nenhuma música inativa. Músicas inativadas saem do cadastro de apresentações, mas o histórico fica.</p>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #edf0f5; font-size: 14px; color: #5b6475">
+        <span>{{rodape}}</span>
+        <div style="display: flex; gap: 8px">
+          <button type="button" disabled style="height: 36px; padding: 0 14px; border: 1px solid #e2e6ee; border-radius: 8px; background: #ffffff; color: #5b6475; font: 14px Inter, sans-serif; opacity: 0.6">Anterior</button>
+          <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #d5dae4; border-radius: 8px; background: #ffffff; color: #121826; font: 14px Inter, sans-serif; cursor: pointer">Próxima</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { situacao: 'ativas' };
+  }
+  renderVals() {
+    const s = this.state.situacao;
+    const dados = [
+      ['001', 'A Conquista do Paraíso', 6, '13/12/2026 · há 6 dias'],
+      ['002', 'A Dor de Lázaro', 2, '05/10/2026 · há 2 meses'],
+      ['003', 'A Grande Viagem', 0, null],
+      ['004', 'A Melhor Coisa que Já Fiz', 4, '22/11/2026 · há 27 dias'],
+      ['005', 'Aleluia (Hallelujah)', 9, '06/12/2026 · há 13 dias'],
+      ['006', 'Além do Rio Azul', 1, '14/06/2026 · há 6 meses'],
+      ['007', 'Autor da Minha Fé', 5, '29/11/2026 · há 20 dias'],
+      ['008', 'Canção do Céu', 3, '01/11/2026 · há 1 mês'],
+      ['009', 'Consolador', 0, null],
+      ['010', 'Descansarei', 7, '13/12/2026 · há 6 dias'],
+    ];
+    const linhas = s === 'inativas' ? [] : dados.map(([numero, nome, vezes, ultima]) => ({
+      numero, nome, vezes: vezes + '×',
+      ultima: ultima ?? 'Nunca tocada',
+      corUltima: ultima ? '#5b6475' : '#9a3412',
+    }));
+    const abas = [
+      { id: 'ativas', rotulo: 'Ativas · 41' },
+      { id: 'inativas', rotulo: 'Inativas' },
+      { id: 'todas', rotulo: 'Todas' },
+    ].map((a) => ({
+      ...a,
+      bg: a.id === s ? '#ffffff' : 'transparent',
+      fg: a.id === s ? '#121826' : '#5b6475',
+      sombra: a.id === s ? '0 1px 2px rgba(18,24,38,0.12)' : 'none',
+      pick: () => this.setState({ situacao: a.id }),
+    }));
+    return {
+      abas, linhas,
+      vazio: s === 'inativas',
+      rodape: s === 'inativas' ? '0 músicas' : 'Mostrando 1–10 de 41',
+    };
+  }
+}
+</script>
+</body>
+</html>

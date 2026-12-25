@@ -1,0 +1,270 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T12:00:00Z"
+ },
+ "title": "Protótipo Sistema Canaã",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "atual",
+   "name": "Atual"
+  },
+  {
+   "id": "proposta",
+   "name": "Proposta"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 860,
+   "title": "Desktop · Início",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "Musicas.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "Desktop · Gestão de músicas",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "Cadastro.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 1120,
+   "title": "Desktop · Cadastro de apresentações",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "Relatorio.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 1500,
+   "title": "Desktop · Relatório geral",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "Usuarios.dc.html": {
+   "x": 5440,
+   "y": 0,
+   "w": 1280,
+   "h": 900,
+   "title": "Desktop · Usuários e acessos",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileLogin.dc.html": {
+   "x": 0,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Entrar",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileInicio.dc.html": {
+   "x": 470,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Início",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileMusicas.dc.html": {
+   "x": 940,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Músicas",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileCadastro.dc.html": {
+   "x": 1410,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Nova apresentação",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileRelatorio.dc.html": {
+   "x": 1880,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Relatório",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "MobileMenu.dc.html": {
+   "x": 2350,
+   "y": 1920,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile · Menu",
+   "is_interactive": true,
+   "page": "atual"
+  },
+  "SidebarDesktop.dc.html": {
+   "x": 0,
+   "y": 3184,
+   "w": 248,
+   "h": 860,
+   "title": "Componente · Menu lateral",
+   "page": "atual"
+  },
+  "AbasMobile.dc.html": {
+   "x": 328,
+   "y": 3184,
+   "w": 390,
+   "h": 68,
+   "title": "Componente · Abas do celular",
+   "page": "atual"
+  },
+  "PropostaInicio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 900,
+   "title": "Proposta · Início (desktop)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "proposta"
+  },
+  "PropostaMobileInicio.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Proposta · Início (celular)",
+   "is_interactive": true,
+   "page": "proposta"
+  },
+  "PropostaMobileRegistrar.dc.html": {
+   "x": 1830,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Proposta · Registrar culto (celular)",
+   "is_interactive": true,
+   "page": "proposta"
+  },
+  "PropostaMobileMusicas.dc.html": {
+   "x": 2300,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Proposta · Músicas (celular)",
+   "is_interactive": true,
+   "page": "proposta"
+  },
+  "PropostaMobileRelatorio.dc.html": {
+   "x": 2770,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Proposta · Relatório (celular)",
+   "is_interactive": true,
+   "page": "proposta"
+  },
+  "PropostaMobileMenu.dc.html": {
+   "x": 3240,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Proposta · Menu (celular)",
+   "is_interactive": true,
+   "page": "proposta"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Musicas.dc.html",
+  "Cadastro.dc.html",
+  "Relatorio.dc.html",
+  "Usuarios.dc.html",
+  "MobileLogin.dc.html",
+  "MobileInicio.dc.html",
+  "MobileMusicas.dc.html",
+  "MobileCadastro.dc.html",
+  "MobileRelatorio.dc.html",
+  "MobileMenu.dc.html",
+  "SidebarDesktop.dc.html",
+  "AbasMobile.dc.html",
+  "PropostaInicio.dc.html",
+  "PropostaMobileInicio.dc.html",
+  "PropostaMobileRegistrar.dc.html",
+  "PropostaMobileMusicas.dc.html",
+  "PropostaMobileRelatorio.dc.html",
+  "PropostaMobileMenu.dc.html"
+ ],
+ "notes": {
+  "tDesktop": {
+   "x": 0,
+   "y": -300,
+   "text": "Desktop",
+   "kind": "title1",
+   "maxW": 6720,
+   "page": "atual"
+  },
+  "tMobile": {
+   "x": 0,
+   "y": 1620,
+   "text": "Mobile",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "atual"
+  },
+  "tComp": {
+   "x": 0,
+   "y": 2884,
+   "text": "Componentes",
+   "kind": "title1",
+   "maxW": 720,
+   "page": "atual"
+  },
+  "info": {
+   "x": 2840,
+   "y": 1920,
+   "w": 360,
+   "fill": "blue",
+   "page": "atual",
+   "text": "Protótipo das telas atuais do Repertório (Sistema Canaã).\n\nDados de exemplo. Use Play para navegar: menu lateral no desktop, abas e Menu no celular.\n\nFrequência aparece como \"em breve\"."
+  },
+  "tProposta": {
+   "x": 0,
+   "y": -300,
+   "text": "Proposta de melhoria",
+   "kind": "title1",
+   "maxW": 3630,
+   "page": "proposta"
+  },
+  "avaliacao": {
+   "x": 3710,
+   "y": 0,
+   "w": 420,
+   "fill": "orange",
+   "page": "proposta",
+   "text": "O que muda\n\n1. O Início abre com a tarefa principal: registrar o culto. Hoje ele repete o menu.\n\n2. O último culto aparece como uma ordem de culto: músicas numeradas, na ordem tocada.\n\n3. Menos caixas iguais, rótulos em caixa alta, setas e pontos no meio do texto.\n\n4. \"Há muito tempo sem tocar\" vira sugestão em dourado, não alerta em vermelho.\n\n5. A data já vem no domingo certo, e repetições do domingo anterior são avisadas na hora.\n\n6. No celular, Início vira uma aba e Registrar ganha destaque.\n\n7. Frequência sai do Início e fica só no menu, como \"em breve\".\n\n8. Modo escuro: segue o tema do aparelho por padrão. Para trocar, toque no seu nome ou na sua foto e escolha Igual ao aparelho, Claro ou Escuro.\n\n9. Registrar culto: busca ao vivo no catálogo, por nome ou número, com a última vez que cada música tocou. A live é obrigatória: escolha uma das 3 últimas transmissões da TV ADCR (a do mesmo dia do culto vem marcada) ou use Outro link. A ordem começa vazia e muda arrastando pela alça à esquerda.\n\n10. Músicas: a lista carrega mais conforme você rola. Pelo botão ⋮ de cada música dá para inativar e reativar, com Desfazer. Músicas inativas saem do registro de cultos, mas o histórico continua.\n\n11. Reorganizar a numeração: digite o novo número ou use as setas. As outras músicas abrem espaço sozinhas, e cada mudança mostra o número antigo antes de salvar.\n\n12. Relatório e Menu também têm modo escuro. A aparência pode ser trocada no Menu.\n\n13. Relatório: total de cultos comparado com o período anterior, variedade do repertório, média de músicas por culto, gráfico de músicas por mês (com tabela), divisão por tipo de culto e destaques: em alta, repetições e novidade."
+  }
+ },
+ "designSystems": []
+}
