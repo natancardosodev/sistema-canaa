@@ -1,7 +1,7 @@
 // Service worker do Sistema Canaã.
 // Guarda só arquivos estáticos (JS, CSS, fontes, ícones) e a página "Sem conexão".
 // Páginas com dados nunca são guardadas: sempre vêm da rede.
-const VERSAO = 'canaa-v1';
+const VERSAO = 'canaa-v2';
 const OFFLINE = '/offline';
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,7 @@ self.addEventListener('activate', (e) => {
 
 const estatico = (url) =>
   url.origin === self.location.origin &&
-  (url.pathname.startsWith('/_next/static/') || /^\/icone-.*\.png$/.test(url.pathname) || url.pathname === '/apple-icon');
+  (url.pathname.startsWith('/_next/static/') || /^\/icone-.*\.png$/.test(url.pathname) || /^\/apple-icon(\.png)?$/.test(url.pathname));
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
