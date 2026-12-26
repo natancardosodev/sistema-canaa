@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconGrid } from '@/components/icons';
 import { Icone } from '@/components/Icone';
+import { SeloNovidade } from '@/components/pwa/versao';
 import type { DadosMenu } from './menu';
 
 /** Abas do celular: as rotas da funcionalidade atual + Menu (trocar de funcionalidade, conta, admin). */
@@ -23,8 +24,9 @@ export function BottomTabs({ menu }: { menu: DadosMenu }) {
           {a.curto}
         </Link>
       ))}
-      <Link href="/menu" aria-current={menuAtivo && path === '/menu' ? 'page' : undefined} className={classe(menuAtivo)}>
+      <Link href="/menu" aria-current={menuAtivo && path === '/menu' ? 'page' : undefined} className={`relative ${classe(menuAtivo)}`}>
         <IconGrid size={22} />
+        <SeloNovidade ponto />
         Menu
       </Link>
     </nav>

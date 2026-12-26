@@ -1,0 +1,102 @@
+{
+  "atual": "1.8",
+  "versoes": [
+    {
+      "versao": "1.8",
+      "hash": "58c63c4",
+      "data": "2026-12-26T11:36:25-03:00",
+      "titulo": "Componentes (cadastro, relatório, importação), painel inicial e PWA",
+      "itens": [
+        "Componentes: esquema próprio, cadastro com instrumentos/situação/responsável, relatório com indicadores, filtros e exportação CSV; dados pessoais só para editores; script para importar a aba \"Músicos\" da planilha.",
+        "Início vira painel com blocos por funcionalidade liberada (repertório e componentes), com números, listas e atalhos.",
+        "PWA: manifesto, ícones gerados, service worker (só estáticos e página \"Sem conexão\") e botão flutuante \"Instalar app\", com instruções no iPhone."
+      ]
+    },
+    {
+      "versao": "1.7",
+      "hash": "92b7c51",
+      "data": "2026-12-26T11:20:20-03:00",
+      "titulo": "Acesso por Leitor, Editor e Admin geral; plano das próximas funcionalidades",
+      "itens": [
+        "Níveis por funcionalidade: Leitor (só vê, sem dados pessoais) e Editor (vê, adiciona e edita). Admin geral pode tudo, inclusive excluir e gerenciar acessos. Migração converte Admin e Membro de funcionalidade em Editor.",
+        "Repertório respeita os níveis: leitor não vê Registrar culto nem ações de edição; excluir música ou culto é só do admin geral.",
+        "Usuários e acessos reorganizada: níveis explicados, escolha por botões em cada funcionalidade, atalhos para todas, busca e filtros, salvar ao clicar.",
+        "docs/planejamento.md: Componentes, Aniversários, Frequência, Patrimônio e painel inicial, com as decisões tomadas."
+      ]
+    },
+    {
+      "versao": "1.6",
+      "hash": "c64944b",
+      "data": "2026-12-26T10:09:52-03:00",
+      "titulo": "Registrar culto: tipo antes da data e conta com nível de acesso",
+      "itens": [
+        "Tipo do culto vem primeiro; os atalhos de data seguem o tipo (domingos, sábados na Santa Ceia, hoje e ontem em Congresso e Outro) e o aviso de dia diferente só vale para Domingo e Santa Ceia.",
+        "Botão da conta no menu lateral mostra o nível de acesso."
+      ]
+    },
+    {
+      "versao": "1.5",
+      "hash": "56e4e3b",
+      "data": "2026-12-25T18:35:55-03:00",
+      "titulo": "Proposta: tema claro/escuro, novo registro de culto e gestão de músicas",
+      "itens": [
+        "Tema segue o aparelho, com escolha (Igual ao aparelho, Claro, Escuro) na conta e no Menu; novo visual com Source Serif 4 e Source Sans 3 e menu lateral claro.",
+        "Registrar culto: atalhos de data (Outra data avisa quando não é domingo), lista começa vazia, busca ao vivo, ordem por arrasto (dedo, mouse e teclado), aviso de música repetida do culto anterior e live obrigatória: 3 últimas lives do canal ou outro link do YouTube, validado também no servidor.",
+        "Músicas: rolagem infinita, inativar e reativar com Desfazer e tela para reorganizar a numeração (redistribui os números existentes numa transação)."
+      ]
+    },
+    {
+      "versao": "1.4",
+      "hash": "4ebb7de",
+      "data": "2026-12-25T18:23:12-03:00",
+      "titulo": "Protótipo das telas (atual e proposta) em docs/prototipo",
+      "itens": []
+    },
+    {
+      "versao": "1.3",
+      "hash": "d0db54f",
+      "data": "2026-12-19T17:39:04-03:00",
+      "titulo": "Relatório: plural de \"vez\" e limpeza em dados.ts",
+      "itens": [
+        "\"Mais tocada\" mostra \"1 vez\" em vez de \"1 vezes\"",
+        "Remove título de seção vazio no fim de repertorio/dados.ts"
+      ]
+    },
+    {
+      "versao": "1.2",
+      "hash": "059ad13",
+      "data": "2026-12-18T17:45:14-03:00",
+      "titulo": "Sistema Canaã: funcionalidades separadas e acesso por funcionalidade",
+      "itens": [
+        "Projeto renomeado para sistema-canaa; Repertório vira a primeira funcionalidade",
+        "Registro de funcionalidades em src/modulos (menu, Início, abas e permissões leem dele)",
+        "Banco com um schema por funcionalidade: core (usuários e acessos) e repertorio",
+        "Permissões: admin geral, admin e membro por funcionalidade; rotas públicas sem login",
+        "Rotas do Repertório em /repertorio/*, com redirecionamento dos endereços antigos",
+        "Novas telas: Início, Usuários e acessos e Menu do celular",
+        "Menu lateral com a funcionalidade como item principal e as rotas como subitens"
+      ]
+    },
+    {
+      "versao": "1.1",
+      "hash": "bf3d3b2",
+      "data": "2026-12-18T17:11:20-03:00",
+      "titulo": "Repertório Canaã: gestão de músicas, cadastro de apresentações e relatório",
+      "itens": [
+        "Next.js 16 (App Router, Cache Components) + Tailwind 4",
+        "PostgreSQL com Drizzle ORM; migrações e dados iniciais em scripts/db-setup.mjs",
+        "Login com Google restrito a e-mails autorizados (arctic + iron-session)",
+        "Layout responsivo: menu lateral no computador, abas no celular",
+        "Segurança: CSP e cabeçalhos, limite de tentativas, validação com zod",
+        "Deploy no Render via render.yaml; CI, CodeQL e Dependabot"
+      ]
+    },
+    {
+      "versao": "1.0",
+      "hash": "9a852bd",
+      "data": "2026-12-18T16:15:34-03:00",
+      "titulo": "Initial commit from Create Next App",
+      "itens": []
+    }
+  ]
+}

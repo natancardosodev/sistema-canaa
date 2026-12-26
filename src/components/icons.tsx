@@ -101,3 +101,9 @@ export const IconLink = ({ size, ...p }: P) => (
 export const IconPlay = ({ size, ...p }: P) => (
   <svg {...base(size)} fill="currentColor" stroke="none" {...p}><path d="M8 5.5v13l11-6.5z" /></svg>
 );
+export const IconSparkle = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5" /></svg>
+);
+export const IconRefresh = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 20v-4h-4" /></svg>
+);

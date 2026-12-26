@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ROTULO_NIVEL, exigirUsuario, papelNo } from '@/core/auth';
 import type { ModuloId } from '@/modulos';
-import { IconChevron, IconUsers } from '@/components/icons';
+import { IconChevron, IconSparkle, IconUsers } from '@/components/icons';
+import { SeloNovidade, VERSAO_ATUAL } from '@/components/pwa/versao';
 import { Icone } from '@/components/Icone';
 import { Avatar } from '@/components/shell/SidebarNav';
 import { SeletorTema } from '@/components/SeletorTema';
@@ -76,6 +77,21 @@ async function Menu() {
             </nav>
           </>
         )}
+
+        <h2 className={SECAO}>Sistema</h2>
+        <nav aria-label="Sistema" className="card overflow-hidden">
+          <Link href="/atualizacoes" className={`${LINHA} pl-4`}>
+            <span className="flex flex-1 items-center gap-3">
+              <IconSparkle />
+              <span>
+                Atualizações
+                <span className="block text-sm text-muted">Versão {VERSAO_ATUAL}</span>
+              </span>
+              <SeloNovidade />
+            </span>
+            <IconChevron size={18} className="text-muted" />
+          </Link>
+        </nav>
 
         <section className="card p-3">
           <SeletorTema />

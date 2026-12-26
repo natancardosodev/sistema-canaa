@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "versoes": "node scripts/gerar-versoes.mjs",
+    "predev": "npm run versoes",
     "dev": "next dev",
+    "prebuild": "npm run versoes",
     "build": "next build",
     "start": "next start -p ${PORT:-3000}",
     "lint": "eslint",

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { IconChevron, IconGrid, IconLogout, IconUsers } from '@/components/icons';
+import { IconChevron, IconGrid, IconLogout, IconSparkle, IconUsers } from '@/components/icons';
+import { SeloNovidade, VERSAO_ATUAL } from '@/components/pwa/versao';
 import { Icone } from '@/components/Icone';
 import { SeletorTema } from '@/components/SeletorTema';
 import { iniciais } from './iniciais';
@@ -110,6 +111,8 @@ export function SidebarNav({ menu }: { menu: DadosMenu }) {
             <Item href="/admin/usuarios"><IconUsers />Usuários e acessos</Item>
           </>
         )}
+        <Secao>Sistema</Secao>
+        <Item href="/atualizacoes"><IconSparkle />Atualizações<SeloNovidade /></Item>
       </nav>
       <details className="group relative mt-auto">
         <summary aria-label={`${usuario.nome || usuario.email}, ${usuario.papel}. Conta e aparência`} className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-line p-3 hover:bg-subtle group-open:border-link [&::-webkit-details-marker]:hidden">
@@ -127,6 +130,7 @@ export function SidebarNav({ menu }: { menu: DadosMenu }) {
           </div>
           <SeletorTema compacto />
           <div className="my-1 h-px bg-line" />
+          <Link href="/atualizacoes" className="flex h-10 items-center rounded-lg px-2.5 text-sm text-muted hover:bg-subtle">Versão {VERSAO_ATUAL}</Link>
           <form action="/api/auth/sair" method="post">
             <button className="flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-base text-ink hover:bg-subtle">
               <IconLogout size={18} />Sair

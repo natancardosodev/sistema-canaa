@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import { SCRIPT_TEMA } from '@/components/tema';
 import { BotaoInstalar } from '@/components/pwa/BotaoInstalar';
+import { AvisoNovaVersao } from '@/components/pwa/AvisoNovaVersao';
 import './globals.css';
 
 const texto = Source_Sans_3({ variable: '--font-texto', subsets: ['latin'] });
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-dvh font-sans">
         {children}
         <BotaoInstalar />
+        <AvisoNovaVersao />
       </body>
     </html>
   );
