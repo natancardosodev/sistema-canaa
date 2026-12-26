@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -12,7 +13,8 @@ const csp = [
   "img-src 'self' data: blob: https://*.googleusercontent.com https://i.ytimg.com",
   "font-src 'self'",
   "connect-src 'self'",
-  "worker-src 'self'",
+  // blob: é o worker que a gravação de sessão da Sentry usa para compactar os dados.
+  "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -62,4 +64,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: 'nc-projects',
+  project: 'sistema-canaa',
+  // Envia os source maps no build (erros legíveis em produção) quando SENTRY_AUTH_TOKEN existe.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+  silent: !process.env.CI,
+});

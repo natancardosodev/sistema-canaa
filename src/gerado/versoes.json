@@ -1,6 +1,19 @@
 {
-  "atual": "1.14",
+  "atual": "1.15",
   "versoes": [
+    {
+      "versao": "1.15",
+      "hash": "20e0067",
+      "data": "2026-12-26T13:53:53-03:00",
+      "titulo": "Novas cores do sistema: bordô, vinho e cinza",
+      "itens": [
+        "A cor principal passa do azul para o bordô do logotipo, nos botões, links, menus e destaques, nos temas claro e escuro.",
+        "Os fundos e textos agora são cinza neutro.",
+        "Avisos de erro ficam em laranja-avermelhado, para não se confundirem com a cor do sistema.",
+        "Os gráficos de frequência usam bordô, dourado e verde-azulado, cores que continuam distintas para quem tem daltonismo.",
+        "O logotipo da banda aparece no menu lateral e na tela de entrada, e a barra do app instalado fica bordô."
+      ]
+    },
     {
       "versao": "1.14",
       "hash": "dbd53b5",

@@ -31,6 +31,10 @@ services:
         sync: false # YouTube Data API v3, para listar as últimas lives no registro do culto
       - key: YOUTUBE_CHANNEL_ID
         sync: false # ID do canal TV ADCR (UC...)
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false # Sentry: DSN do projeto sistema-canaa (precisa existir antes do build)
+      - key: SENTRY_AUTH_TOKEN
+        sync: false # Sentry: token de organização para enviar os source maps no build
 
 databases:
   - name: sistema-canaa-db
