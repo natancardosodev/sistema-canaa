@@ -1,6 +1,16 @@
 {
-  "atual": "1.13",
+  "atual": "1.14",
   "versoes": [
+    {
+      "versao": "1.14",
+      "hash": "dbd53b5",
+      "data": "2026-12-26T13:48:24-03:00",
+      "titulo": "Novo ícone do app com o logotipo da Banda Canaã",
+      "itens": [
+        "O ícone do app instalado (Android e iPhone) e o da aba do navegador agora usam o logotipo da banda.",
+        "Quem já instalou o app pode precisar reabrir para ver o novo ícone."
+      ]
+    },
     {
       "versao": "1.13",
       "hash": "7a55dff",

@@ -7,13 +7,13 @@ import { encontrosDoPeriodo, registros } from '@/modulos/frequencia/dados';
 import { MESES_LONGOS, SITUACOES, TIPOS, pct, rotuloTipo } from '@/modulos/frequencia/constantes';
 import { hojeISO, somarMeses } from '@/lib/datas';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
-import { ColunasEmpilhadas, Numero, SERIES } from '../Graficos';
+import { ColunasEmpilhadas, Numero } from '../Graficos';
 import { str, variacao } from '../periodo';
 import { BotaoImprimir } from './BotaoImprimir';
 
 export const metadata: Metadata = { title: 'Frequência por mês' };
 
-const CELULA = { PRESENTE: 'bg-serie-1 text-white', FALTOU: 'bg-serie-2 text-white', JUSTIFICOU: 'bg-serie-3 text-white' } as const;
+const CELULA = { PRESENTE: 'bg-serie-1 text-sobre-1', FALTOU: 'bg-serie-2 text-sobre-2', JUSTIFICOU: 'bg-serie-3 text-sobre-3' } as const;
 
 function ultimoDia(mes: string) {
   const [a, m] = mes.split('-').map(Number);
@@ -86,9 +86,9 @@ async function Mes({ searchParams }: { searchParams: PageProps<'/frequencia/mes'
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 lg:px-6">
                 <h2 className="font-display text-[20px] font-semibold">Grade de chamada</h2>
                 <ul className="flex gap-3 text-sm text-ink-2">
-                  {SITUACOES.map((s, i) => (
+                  {SITUACOES.map((s) => (
                     <li key={s.v} className="flex items-center gap-1.5">
-                      <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded text-[11px] font-bold ${SERIES[i].bg} text-white`}>{s.letra}</span>
+                      <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded text-[11px] font-bold ${CELULA[s.v]}`}>{s.letra}</span>
                       {s.r}
                     </li>
                   ))}

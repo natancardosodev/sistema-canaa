@@ -1,13 +1,18 @@
-import { IconHome } from '@/components/icons';
+import Image from 'next/image';
 import { Icone } from '@/components/Icone';
 import type { IconeId } from '@/modulos';
 
 export function BrandMark({ size = 40, icone }: { size?: number; icone?: IconeId }) {
   const s = Math.round(size * 0.55);
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-[10px] bg-brand text-white" style={{ width: size, height: size }}>
-      {icone ? <Icone id={icone} size={s} /> : <IconHome size={s} />}
-    </span>
+    icone ? (
+      <span className="flex shrink-0 items-center justify-center rounded-[10px] bg-brand text-white" style={{ width: size, height: size }}>
+        <Icone id={icone} size={s} />
+      </span>
+    ) : (
+      // Sem ícone de funcionalidade: o logotipo da banda.
+      <Image src="/icone-192.png" alt="" width={size} height={size} className="shrink-0 rounded-[10px]" priority />
+    )
   );
 }
 

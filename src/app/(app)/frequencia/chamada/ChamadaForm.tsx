@@ -10,9 +10,9 @@ type Componente = { id: number; nome: string; nomeCompleto: string; instrumento:
 type Marca = { componenteId: number; situacao: SituacaoPresenca; observacao: string | null };
 
 const COR: Record<SituacaoPresenca, string> = {
-  PRESENTE: 'border-serie-1 bg-serie-1 text-white',
-  FALTOU: 'border-serie-2 bg-serie-2 text-white',
-  JUSTIFICOU: 'border-serie-3 bg-serie-3 text-white',
+  PRESENTE: 'border-serie-1 bg-serie-1 text-sobre-1',
+  FALTOU: 'border-serie-2 bg-serie-2 text-sobre-2',
+  JUSTIFICOU: 'border-serie-3 bg-serie-3 text-sobre-3',
 };
 
 export function ChamadaForm({
