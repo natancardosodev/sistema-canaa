@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { IconChevron, IconGrid, IconLogout, IconSparkle, IconUsers } from '@/components/icons';
+import { IconChevron, IconGrid, IconHistory, IconLogout, IconSparkle, IconUsers } from '@/components/icons';
 import { SeloNovidade, VERSAO_ATUAL } from '@/components/pwa/versao';
 import { Icone } from '@/components/Icone';
 import { SeletorTema } from '@/components/SeletorTema';
@@ -109,6 +109,7 @@ export function SidebarNav({ menu }: { menu: DadosMenu }) {
           <>
             <Secao>Administração</Secao>
             <Item href="/admin/usuarios"><IconUsers />Usuários e acessos</Item>
+            <Item href="/admin/auditoria"><IconHistory />Auditoria</Item>
           </>
         )}
         <Secao>Sistema</Secao>

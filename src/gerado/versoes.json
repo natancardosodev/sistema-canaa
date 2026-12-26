@@ -1,6 +1,19 @@
 {
-  "atual": "1.10",
+  "atual": "1.11",
   "versoes": [
+    {
+      "versao": "1.11",
+      "hash": "a49435b",
+      "data": "2026-12-26T12:08:44-03:00",
+      "titulo": "Frequência: chamada de ensaios, cultos e eventos com relatórios",
+      "itens": [
+        "Registrar presença: escolha o tipo e a data, marque Presente, Faltou ou Justificou para cada componente (com motivo) e salve. Se a chamada daquele dia já existe, ela abre para editar, sem duplicar.",
+        "Relatório geral: presença média comparada ao período anterior, presença por mês, por tipo, mais presentes e mais faltas.",
+        "Por pessoa: taxa, presenças seguidas, mês a mês, histórico e comparativo de todos, com exportação em planilha (CSV).",
+        "Por mês: grade de chamada de cada encontro, pronta para imprimir.",
+        "Depois de registrar um culto no Repertório, aparece o atalho \"Fazer a chamada deste culto\". O Início mostra a presença do mês, a última chamada e quem acumulou três faltas seguidas."
+      ]
+    },
     {
       "versao": "1.10",
       "hash": "bf55b86",

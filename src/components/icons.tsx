@@ -119,3 +119,6 @@ export const IconDownload = ({ size, ...p }: P) => (
 export const IconShare = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
 );
+export const IconHistory = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg>
+);

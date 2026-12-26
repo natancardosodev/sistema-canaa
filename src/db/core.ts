@@ -32,3 +32,30 @@ export const acessos = core.table(
 );
 
 export type Papel = (typeof papel.enumValues)[number];
+
+export const acaoAuditoria = core.enum('acao_auditoria', ['CRIOU', 'EDITOU', 'EXCLUIU']);
+
+/**
+ * Log de auditoria: quem fez o quê e quando. Guarda nome e e-mail do momento, para o registro continuar
+ * legível mesmo se o usuário for removido depois.
+ */
+export const auditoria = core.table(
+  'auditoria',
+  {
+    id: serial('id').primaryKey(),
+    quando: timestamp('quando', { withTimezone: true }).notNull().defaultNow(),
+    usuarioId: integer('usuario_id').references(() => usuarios.id, { onDelete: 'set null' }),
+    usuarioNome: text('usuario_nome'),
+    usuarioEmail: text('usuario_email').notNull(),
+    /** Funcionalidade (id em src/modulos) ou "admin". */
+    modulo: text('modulo').notNull(),
+    acao: acaoAuditoria('acao').notNull(),
+    /** O que foi mexido, em palavras: Música, Culto, Componente, Chamada, Acesso… */
+    entidade: text('entidade').notNull(),
+    registroId: text('registro_id'),
+    descricao: text('descricao').notNull(),
+    /** Onde ver o registro, quando ele ainda existe. */
+    link: text('link'),
+  },
+  (t) => [index('auditoria_quando_idx').on(t.quando), index('auditoria_modulo_idx').on(t.modulo), index('auditoria_usuario_idx').on(t.usuarioId)],
+);

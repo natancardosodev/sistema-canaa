@@ -6,6 +6,9 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { apresentacaoMusicas, apresentacoes, db } from '@/db';
 import { exigirModulo } from '@/core/auth';
+import { auditar } from '@/core/auditoria';
+import { rotuloCulto } from '@/modulos/repertorio/cultos';
+import { br } from '@/lib/datas';
 import { dataValida } from '@/lib/datas';
 import { dentroDoLimite } from '@/core/limite';
 import type { Estado } from '@/lib/estado';
@@ -68,6 +71,11 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
       [{ id }] = await tx.insert(apresentacoes).values({ ...valores, criadoPor: usuario.id }).returning({ id: apresentacoes.id });
     }
     await tx.insert(apresentacaoMusicas).values(unicos.map((musicaId, ordem) => ({ apresentacaoId: id!, musicaId, ordem })));
+    await auditar(
+      usuario,
+      { modulo: 'repertorio', acao: v.id ? 'EDITOU' : 'CRIOU', entidade: 'Culto', registroId: id, descricao: `Culto de ${br(v.data)} (${rotuloCulto(v.tipoCulto, valores.tipoCultoOutro)}), ${unicos.length} ${unicos.length === 1 ? 'música' : 'músicas'}`, link: `/repertorio/cadastro-apresentacoes?editar=${id}` },
+      tx,
+    );
   });
 
   if (v.id) redirect('/repertorio/cadastro-apresentacoes?salvo=1');
@@ -76,7 +84,9 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
 }
 
 export async function excluirApresentacao(form: FormData) {
-  await exigirModulo('repertorio', 'ADMIN');
-  await db.delete(apresentacoes).where(eq(apresentacoes.id, Number(form.get('id'))));
+  const u = await exigirModulo('repertorio', 'ADMIN');
+  const id = Number(form.get('id'));
+  const [a] = await db.delete(apresentacoes).where(eq(apresentacoes.id, id)).returning({ data: apresentacoes.data, tipoCulto: apresentacoes.tipoCulto, tipoCultoOutro: apresentacoes.tipoCultoOutro });
+  if (a) await auditar(u, { modulo: 'repertorio', acao: 'EXCLUIU', entidade: 'Culto', registroId: id, descricao: `Culto de ${br(a.data)} (${rotuloCulto(a.tipoCulto, a.tipoCultoOutro)})` });
   redirect('/repertorio/cadastro-apresentacoes');
 }

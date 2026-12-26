@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ROTULO_NIVEL, exigirUsuario, papelNo } from '@/core/auth';
 import type { ModuloId } from '@/modulos';
-import { IconChevron, IconSparkle, IconUsers } from '@/components/icons';
+import { IconChevron, IconHistory, IconSparkle, IconUsers } from '@/components/icons';
 import { SeloNovidade, VERSAO_ATUAL } from '@/components/pwa/versao';
 import { Icone } from '@/components/Icone';
 import { Avatar } from '@/components/shell/SidebarNav';
@@ -70,8 +70,12 @@ async function Menu() {
           <>
             <h2 className={SECAO}>Administração</h2>
             <nav aria-label="Administração" className="card overflow-hidden">
-              <Link href="/admin/usuarios" className={`${LINHA} pl-4`}>
+              <Link href="/admin/usuarios" className={`${LINHA} border-b border-line-soft pl-4`}>
                 <span className="flex items-center gap-3"><IconUsers />Usuários e acessos</span>
+                <IconChevron size={18} className="text-muted" />
+              </Link>
+              <Link href="/admin/auditoria" className={`${LINHA} pl-4`}>
+                <span className="flex items-center gap-3"><IconHistory />Auditoria</span>
                 <IconChevron size={18} className="text-muted" />
               </Link>
             </nav>

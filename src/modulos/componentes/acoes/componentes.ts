@@ -6,9 +6,10 @@ import { refresh } from 'next/cache';
 import { z } from 'zod';
 import { componenteInstrumentos, componentes, db } from '@/db';
 import { exigirModulo } from '@/core/auth';
+import { auditar } from '@/core/auditoria';
 import { dataValida, hojeISO } from '@/lib/datas';
 import type { Estado } from '@/lib/estado';
-import { INSTRUMENTOS, idade } from '../constantes';
+import { INSTRUMENTOS, idade, rotuloSituacao } from '../constantes';
 
 const texto = (max = 200) =>
   z
@@ -118,7 +119,7 @@ function lerForm(form: FormData) {
 }
 
 export async function salvarComponente(_: Estado, form: FormData): Promise<Estado> {
-  await exigirModulo('componentes', 'EDITOR');
+  const usuario = await exigirModulo('componentes', 'EDITOR');
   const id = Number(form.get('id')) || 0;
   const r = Esquema.safeParse(lerForm(form));
   if (!r.success) {
@@ -140,6 +141,7 @@ export async function salvarComponente(_: Estado, form: FormData): Promise<Estad
     }
     await tx.delete(componenteInstrumentos).where(eq(componenteInstrumentos.componenteId, cid));
     await tx.insert(componenteInstrumentos).values(instrumentos.map((i) => ({ componenteId: cid, ...i })));
+    await auditar(usuario, { modulo: 'componentes', acao: id ? 'EDITOU' : 'CRIOU', entidade: 'Componente', registroId: cid, descricao: v.nome, link: `/componentes/cadastro/${cid}` }, tx);
     return cid;
   });
   if (!salvoId) return { erro: 'Este componente não existe mais.' };
@@ -148,19 +150,21 @@ export async function salvarComponente(_: Estado, form: FormData): Promise<Estad
 
 /** Afastar ou trazer de volta (volta como integrante, ou como estava indicado). */
 export async function definirSituacao(id: number, situacao: string): Promise<{ ok: true } | { erro: string }> {
-  await exigirModulo('componentes', 'EDITOR');
+  const u = await exigirModulo('componentes', 'EDITOR');
   const s = z.enum(['INTEGRANTE', 'ALUNO', 'MAESTRO', 'AFASTADO']).safeParse(situacao);
   if (!s.success || !Number.isInteger(id)) return { erro: 'Opção inválida' };
-  await db.update(componentes).set({ situacao: s.data, atualizadoEm: new Date() }).where(eq(componentes.id, id));
+  const [c] = await db.update(componentes).set({ situacao: s.data, atualizadoEm: new Date() }).where(eq(componentes.id, id)).returning({ nome: componentes.nome });
+  if (c) await auditar(u, { modulo: 'componentes', acao: 'EDITOU', entidade: 'Componente', registroId: id, descricao: `${c.nome}: situação mudou para ${rotuloSituacao(s.data)}`, link: `/componentes/cadastro/${id}` });
   refresh();
   return { ok: true };
 }
 
 /** Excluir apaga também o histórico ligado ao componente: só o admin geral pode. */
 export async function excluirComponente(form: FormData) {
-  await exigirModulo('componentes', 'ADMIN');
+  const u = await exigirModulo('componentes', 'ADMIN');
   const id = Number(form.get('id'));
   if (!Number.isInteger(id)) return;
-  await db.delete(componentes).where(eq(componentes.id, id));
+  const [c] = await db.delete(componentes).where(eq(componentes.id, id)).returning({ nome: componentes.nome });
+  if (c) await auditar(u, { modulo: 'componentes', acao: 'EXCLUIU', entidade: 'Componente', registroId: id, descricao: `${c.nome} (com instrumentos e histórico de frequência)` });
   redirect('/componentes/cadastro?excluido=1');
 }
