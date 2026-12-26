@@ -1,6 +1,17 @@
 {
-  "atual": "1.8",
+  "atual": "1.9",
   "versoes": [
+    {
+      "versao": "1.9",
+      "hash": "1802ce2",
+      "data": "2026-12-26T11:45:05-03:00",
+      "titulo": "Tela de atualizações do sistema, com número de versão",
+      "itens": [
+        "Nova tela Atualizações (menu > Sistema): mostra a versão em uso e o que mudou em cada versão, da mais nova para a mais antiga.",
+        "Botão \"Limpar cache e atualizar\": apaga o que o navegador guardou do sistema e carrega tudo de novo, sem sair da conta.",
+        "Selo \"Nova\" no menu quando há versão que você ainda não viu, e aviso no topo quando sai uma versão nova com o sistema aberto."
+      ]
+    },
     {
       "versao": "1.8",
       "hash": "58c63c4",

@@ -3,7 +3,7 @@
 // Para criar uma funcionalidade: crie src/modulos/<id>/ (schema, dados, ações), as rotas em
 // src/app/(app)/<id>/, e registre-a abaixo.
 
-export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid';
+export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image';
 
 export type Rota = {
   href: string;
@@ -47,6 +47,16 @@ export const MODULOS = [
     rotas: [
       { href: '/componentes/cadastro', rotulo: 'Cadastro', curto: 'Cadastro', icone: 'users' },
       { href: '/componentes/relatorio', rotulo: 'Relatório', curto: 'Relatório', icone: 'chart' },
+    ],
+  },
+  {
+    id: 'aniversarios',
+    nome: 'Aniversários',
+    descricao: 'Aniversariantes da banda e cartaz de parabéns',
+    icone: 'cake',
+    rotas: [
+      { href: '/aniversarios/lista', rotulo: 'Aniversariantes', curto: 'Lista', icone: 'cake' },
+      { href: '/aniversarios/cartaz', rotulo: 'Gerar cartaz', curto: 'Cartaz', icone: 'image' },
     ],
   },
   {

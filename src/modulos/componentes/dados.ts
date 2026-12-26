@@ -180,29 +180,6 @@ export async function indicadoresComponentes() {
   return { ...n, ano, porInstrumento, faixas };
 }
 
-export type Aniversario = { id: number; nome: string; dia: string; idade: number | null; emDias: number; instrumento: string | null };
-
-/** Aniversários dos ativos nos próximos `dias` dias (hoje incluído), do mais próximo ao mais distante. */
-export async function proximosAniversarios(dias = 30, pessoais = false): Promise<Aniversario[]> {
-  const hoje = hojeISO();
-  const proximo = sql`(make_date(extract(year from ${hoje}::date)::int, extract(month from ${c.nascimento})::int, 1) + (extract(day from ${c.nascimento})::int - 1))`;
-  // Se já passou neste ano, conta o do ano que vem. (29/02 cai em 01/03 nos anos comuns.)
-  const quando = sql`case when ${proximo} < ${hoje}::date then ${proximo} + interval '1 year' else ${proximo} end`;
-  const linhas = await db
-    .select({
-      id: c.id,
-      nome: sql<string>`coalesce(${c.nomeCurto}, ${c.nome})`,
-      dia: sql<string>`to_char(${c.nascimento}, 'DD/MM')`,
-      idade: sql<number>`(extract(year from ${quando}) - extract(year from ${c.nascimento}))::int`,
-      emDias: sql<number>`(${quando}::date - ${hoje}::date)::int`,
-      instrumento: sql<string | null>`(select ${ci.instrumento} from ${ci} where ${ci.componenteId} = ${c.id} order by ${ci.principal} desc limit 1)`,
-    })
-    .from(c)
-    .where(and(ne(c.situacao, 'AFASTADO'), sql`${c.nascimento} is not null`, sql`(${quando}::date - ${hoje}::date) < ${dias}`))
-    .orderBy(sql`5`);
-  return linhas.map((l) => ({ ...l, idade: pessoais ? l.idade : null }));
-}
-
 /** Ativos por naipe do instrumento principal. */
 export async function ativosPorNaipe() {
   return db

@@ -32,7 +32,15 @@ export function BotaoInstalar() {
   const ios = useDicaIos();
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+    if ('serviceWorker' in navigator) {
+      if (process.env.NODE_ENV === 'production') {
+        navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+      } else {
+        // Em desenvolvimento os arquivos mudam sem trocar de nome: o cache do service worker serviria código velho.
+        navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+        caches?.keys().then((ks) => ks.forEach((k) => caches.delete(k)));
+      }
+    }
     const aoPoder = (e: Event) => {
       e.preventDefault();
       if (!jaInstalado() && !dispensadoRecente()) setPrompt(e as PromptInstalacao);

@@ -6,6 +6,7 @@ import { ROTULO_NIVEL, exigirUsuario, papelNo, podeEditar } from '@/core/auth';
 import { MODULOS, buscarModulo, type ModuloId } from '@/modulos';
 import { BlocoRepertorio } from './_painel/BlocoRepertorio';
 import { BlocoComponentes } from './_painel/BlocoComponentes';
+import { BlocoAniversarios } from './_painel/BlocoAniversarios';
 import { SkeletonBloco } from './_painel/Bloco';
 import { IconAlert, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
@@ -21,6 +22,7 @@ function primeiroNome(nome: string | null, email: string) {
 const BLOCOS: Partial<Record<ModuloId, (p: { editor: boolean; nivel?: string }) => Promise<React.ReactNode>>> = {
   repertorio: BlocoRepertorio,
   componentes: BlocoComponentes,
+  aniversarios: BlocoAniversarios,
 };
 
 function dataPorExtenso() {

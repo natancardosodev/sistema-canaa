@@ -13,5 +13,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Início, menu, administração e tudo dentro das funcionalidades (as rotas públicas passam direto).
-  matcher: ['/', '/menu', '/atualizacoes', '/admin/:path*', '/repertorio/:path*', '/componentes/:path*', '/frequencia/:path*'],
+  matcher: ['/', '/menu', '/atualizacoes', '/admin/:path*', '/repertorio/:path*', '/componentes/:path*', '/aniversarios/:path*', '/frequencia/:path*'],
 };

@@ -107,3 +107,15 @@ export const IconSparkle = ({ size, ...p }: P) => (
 export const IconRefresh = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 20v-4h-4" /></svg>
 );
+export const IconCake = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" /><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0" /><path d="M12 12V8" /><path d="M12 5.5c.8-.8.8-1.7 0-2.5-.8.8-.8 1.7 0 2.5Z" /></svg>
+);
+export const IconImage = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></svg>
+);
+export const IconDownload = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+);
+export const IconShare = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+);
