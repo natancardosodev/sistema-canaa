@@ -1,6 +1,17 @@
 {
-  "atual": "1.9",
+  "atual": "1.10",
   "versoes": [
+    {
+      "versao": "1.10",
+      "hash": "bf55b86",
+      "data": "2026-12-26T11:54:24-03:00",
+      "titulo": "Aniversários: aniversariantes do mês e cartaz de parabéns",
+      "itens": [
+        "Nova funcionalidade Aniversários (liberada em Usuários e acessos), com os componentes ativos mês a mês, a partir do mês atual, e os da semana em destaque. A idade aparece só para editores.",
+        "Gerar cartaz: escolha o aniversariante, um dos dois modelos da banda e a foto; arraste e dê zoom para enquadrar e baixe ou compartilhe a imagem pronta para os stories. A foto não sai do aparelho.",
+        "Início ganha o bloco de Aniversários, com atalho para o cartaz de quem faz aniversário na semana."
+      ]
+    },
     {
       "versao": "1.9",
       "hash": "1802ce2",

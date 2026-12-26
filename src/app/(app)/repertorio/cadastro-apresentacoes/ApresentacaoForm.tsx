@@ -25,7 +25,7 @@ type Inicial = {
   musicas: { id: number; nome: string }[];
 } | null;
 
-type Props = { catalogo: MusicaOpcao[]; inicial: Inicial; hoje: string; lives: Live[] | null; anteriores: CultoAnterior[] };
+type Props = { catalogo: MusicaOpcao[]; inicial: Inicial; hoje: string; lives: Live[] | null; anteriores: CultoAnterior[]; /** Pode fazer a chamada na Frequência. */ podeChamada?: boolean };
 
 export function ApresentacaoForm(props: Props) {
   const [estado, acao, enviando] = useActionState(salvarApresentacao, ESTADO_INICIAL);
@@ -78,7 +78,7 @@ function atalhosDoTipo(tipo: string, hoje: string) {
   return [ultimo, menosDias(ultimo, 7)].map((d) => ({ v: d, r: `${NOME_DIA[dia]}, ${curta(d)}` }));
 }
 
-function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, estado, acao, enviando }: Props & { estado: Estado; acao: (f: FormData) => void; enviando: boolean }) {
+function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, podeChamada, estado, acao, enviando }: Props & { estado: Estado; acao: (f: FormData) => void; enviando: boolean }) {
   const tipoInicial = inicial?.tipoCulto ?? 'DOMINGO';
   const [tipo, setTipo] = useState(tipoInicial);
   const atalhos = useMemo(() => atalhosDoTipo(tipo, hoje), [tipo, hoje]);
@@ -478,7 +478,16 @@ function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, est
         />
       </details>
 
-      {estado.ok && estado.msg && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">{estado.msg}</p>}
+      {estado.ok && estado.msg && (
+        <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">
+          {estado.msg}
+          {podeChamada && estado.data && (
+            <Link href={`/frequencia/chamada?tipo=CULTO&data=${estado.data}`} className="font-semibold text-link underline">
+              Fazer a chamada deste culto
+            </Link>
+          )}
+        </p>
+      )}
 
       <div className="sticky bottom-[76px] z-10 -mx-4 flex flex-col-reverse gap-2.5 border-t border-line bg-ground/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:pb-0 lg:backdrop-blur-none">
         {inicial && <Link href="/repertorio/cadastro-apresentacoes" className="btn-secondary">Cancelar</Link>}

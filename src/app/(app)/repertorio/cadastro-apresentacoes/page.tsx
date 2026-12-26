@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { exigirModulo, podeExcluir } from '@/core/auth';
+import { exigirModulo, podeEditar, podeExcluir } from '@/core/auth';
 import { buscarApresentacao, catalogo, ultimasApresentacoes } from '@/modulos/repertorio/dados';
 import { excluirApresentacao } from '@/modulos/repertorio/acoes/apresentacoes';
 import { br, diaSemana, hojeISO } from '@/lib/datas';
@@ -30,7 +30,7 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio
         {sp.salvo === '1' && <p role="status" className="rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-ink">Alterações salvas.</p>}
         <div className="flex flex-col items-start gap-6 xl:flex-row">
           <section className="w-full min-w-0 flex-1 lg:card lg:p-7">
-            <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} lives={lives} anteriores={anteriores} />
+            <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} lives={lives} anteriores={anteriores} podeChamada={podeEditar(u, 'frequencia')} />
             {editando && podeExcluir(u) && (
               <form action={excluirApresentacao} className="mt-4 flex justify-end">
                 <input type="hidden" name="id" value={editando.id} />

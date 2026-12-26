@@ -1,0 +1,866 @@
+{
+  "id": "4e275900-94be-42a2-8535-e5db97f21e9e",
+  "prevId": "ea33186d-1147-42f0-a6fe-80f942e8df6c",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "core.acessos": {
+      "name": "acessos",
+      "schema": "core",
+      "columns": {
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modulo": {
+          "name": "modulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "papel": {
+          "name": "papel",
+          "type": "papel",
+          "typeSchema": "core",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'LEITOR'"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "acessos_modulo_idx": {
+          "name": "acessos_modulo_idx",
+          "columns": [
+            {
+              "expression": "modulo",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "acessos_usuario_id_usuarios_id_fk": {
+          "name": "acessos_usuario_id_usuarios_id_fk",
+          "tableFrom": "acessos",
+          "tableTo": "usuarios",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "acessos_usuario_id_modulo_pk": {
+          "name": "acessos_usuario_id_modulo_pk",
+          "columns": [
+            "usuario_id",
+            "modulo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "core.usuarios": {
+      "name": "usuarios",
+      "schema": "core",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "foto": {
+          "name": "foto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "admin_geral": {
+          "name": "admin_geral",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "ultimo_acesso": {
+          "name": "ultimo_acesso",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "usuarios_email_unique": {
+          "name": "usuarios_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "componentes.componente_instrumentos": {
+      "name": "componente_instrumentos",
+      "schema": "componentes",
+      "columns": {
+        "componente_id": {
+          "name": "componente_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instrumento": {
+          "name": "instrumento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "principal": {
+          "name": "principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "desde": {
+          "name": "desde",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "componente_instrumentos_componente_id_componentes_id_fk": {
+          "name": "componente_instrumentos_componente_id_componentes_id_fk",
+          "tableFrom": "componente_instrumentos",
+          "tableTo": "componentes",
+          "schemaTo": "componentes",
+          "columnsFrom": [
+            "componente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "componente_instrumentos_componente_id_instrumento_pk": {
+          "name": "componente_instrumentos_componente_id_instrumento_pk",
+          "columns": [
+            "componente_id",
+            "instrumento"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "componentes.componentes": {
+      "name": "componentes",
+      "schema": "componentes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome_curto": {
+          "name": "nome_curto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nascimento": {
+          "name": "nascimento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "situacao",
+          "typeSchema": "componentes",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'INTEGRANTE'"
+        },
+        "entrada": {
+          "name": "entrada",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "entrada_so_ano": {
+          "name": "entrada_so_ano",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "camisa": {
+          "name": "camisa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefone1": {
+          "name": "telefone1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefone2": {
+          "name": "telefone2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cpf": {
+          "name": "cpf",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rg": {
+          "name": "rg",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "endereco": {
+          "name": "endereco",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "complemento": {
+          "name": "complemento",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bairro": {
+          "name": "bairro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "responsavel_nome": {
+          "name": "responsavel_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "responsavel_telefone": {
+          "name": "responsavel_telefone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "responsavel_cpf": {
+          "name": "responsavel_cpf",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instrumento_da_igreja": {
+          "name": "instrumento_da_igreja",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "instrumento_descricao": {
+          "name": "instrumento_descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "frequencia.encontros": {
+      "name": "encontros",
+      "schema": "frequencia",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_encontro",
+          "typeSchema": "frequencia",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "encontros_data_idx": {
+          "name": "encontros_data_idx",
+          "columns": [
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "encontros_criado_por_usuarios_id_fk": {
+          "name": "encontros_criado_por_usuarios_id_fk",
+          "tableFrom": "encontros",
+          "tableTo": "usuarios",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "criado_por"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "encontros_data_tipo_uq": {
+          "name": "encontros_data_tipo_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "data",
+            "tipo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "frequencia.presencas": {
+      "name": "presencas",
+      "schema": "frequencia",
+      "columns": {
+        "encontro_id": {
+          "name": "encontro_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "componente_id": {
+          "name": "componente_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "situacao_presenca",
+          "typeSchema": "frequencia",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "observacao": {
+          "name": "observacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "presencas_componente_idx": {
+          "name": "presencas_componente_idx",
+          "columns": [
+            {
+              "expression": "componente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "presencas_encontro_id_encontros_id_fk": {
+          "name": "presencas_encontro_id_encontros_id_fk",
+          "tableFrom": "presencas",
+          "tableTo": "encontros",
+          "schemaTo": "frequencia",
+          "columnsFrom": [
+            "encontro_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "presencas_componente_id_componentes_id_fk": {
+          "name": "presencas_componente_id_componentes_id_fk",
+          "tableFrom": "presencas",
+          "tableTo": "componentes",
+          "schemaTo": "componentes",
+          "columnsFrom": [
+            "componente_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "presencas_encontro_id_componente_id_pk": {
+          "name": "presencas_encontro_id_componente_id_pk",
+          "columns": [
+            "encontro_id",
+            "componente_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "repertorio.apresentacao_musicas": {
+      "name": "apresentacao_musicas",
+      "schema": "repertorio",
+      "columns": {
+        "apresentacao_id": {
+          "name": "apresentacao_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "musica_id": {
+          "name": "musica_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ordem": {
+          "name": "ordem",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "am_musica_idx": {
+          "name": "am_musica_idx",
+          "columns": [
+            {
+              "expression": "musica_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "apresentacao_musicas_apresentacao_id_apresentacoes_id_fk": {
+          "name": "apresentacao_musicas_apresentacao_id_apresentacoes_id_fk",
+          "tableFrom": "apresentacao_musicas",
+          "tableTo": "apresentacoes",
+          "schemaTo": "repertorio",
+          "columnsFrom": [
+            "apresentacao_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "apresentacao_musicas_musica_id_musicas_id_fk": {
+          "name": "apresentacao_musicas_musica_id_musicas_id_fk",
+          "tableFrom": "apresentacao_musicas",
+          "tableTo": "musicas",
+          "schemaTo": "repertorio",
+          "columnsFrom": [
+            "musica_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "apresentacao_musicas_apresentacao_id_musica_id_pk": {
+          "name": "apresentacao_musicas_apresentacao_id_musica_id_pk",
+          "columns": [
+            "apresentacao_id",
+            "musica_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "repertorio.apresentacoes": {
+      "name": "apresentacoes",
+      "schema": "repertorio",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_culto": {
+          "name": "tipo_culto",
+          "type": "tipo_culto",
+          "typeSchema": "repertorio",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_culto_outro": {
+          "name": "tipo_culto_outro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_live": {
+          "name": "link_live",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "apresentacoes_data_idx": {
+          "name": "apresentacoes_data_idx",
+          "columns": [
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "apresentacoes_criado_por_usuarios_id_fk": {
+          "name": "apresentacoes_criado_por_usuarios_id_fk",
+          "tableFrom": "apresentacoes",
+          "tableTo": "usuarios",
+          "schemaTo": "core",
+          "columnsFrom": [
+            "criado_por"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "repertorio.musicas": {
+      "name": "musicas",
+      "schema": "repertorio",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ativo": {
+          "name": "ativo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "musicas_numero_unique": {
+          "name": "musicas_numero_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "numero"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "core.papel": {
+      "name": "papel",
+      "schema": "core",
+      "values": [
+        "EDITOR",
+        "LEITOR"
+      ]
+    },
+    "componentes.situacao": {
+      "name": "situacao",
+      "schema": "componentes",
+      "values": [
+        "INTEGRANTE",
+        "ALUNO",
+        "MAESTRO",
+        "AFASTADO"
+      ]
+    },
+    "frequencia.situacao_presenca": {
+      "name": "situacao_presenca",
+      "schema": "frequencia",
+      "values": [
+        "PRESENTE",
+        "FALTOU",
+        "JUSTIFICOU"
+      ]
+    },
+    "frequencia.tipo_encontro": {
+      "name": "tipo_encontro",
+      "schema": "frequencia",
+      "values": [
+        "ENSAIO",
+        "CULTO",
+        "EVENTO"
+      ]
+    },
+    "repertorio.tipo_culto": {
+      "name": "tipo_culto",
+      "schema": "repertorio",
+      "values": [
+        "DOMINGO",
+        "SANTA_CEIA",
+        "CONGRESSO",
+        "OUTRO"
+      ]
+    }
+  },
+  "schemas": {
+    "core": "core",
+    "componentes": "componentes",
+    "frequencia": "frequencia",
+    "repertorio": "repertorio"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

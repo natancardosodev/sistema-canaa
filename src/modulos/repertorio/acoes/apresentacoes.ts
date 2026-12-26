@@ -72,7 +72,7 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
 
   if (v.id) redirect('/repertorio/cadastro-apresentacoes?salvo=1');
   refresh();
-  return { ok: true, msg: `Culto de ${v.data.slice(8, 10)}/${v.data.slice(5, 7)} salvo.`, versao: Date.now() };
+  return { ok: true, msg: `Culto de ${v.data.slice(8, 10)}/${v.data.slice(5, 7)} salvo.`, versao: Date.now(), data: v.data };
 }
 
 export async function excluirApresentacao(form: FormData) {

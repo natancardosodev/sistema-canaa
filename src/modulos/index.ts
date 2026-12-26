@@ -64,8 +64,12 @@ export const MODULOS = [
     nome: 'Frequência',
     descricao: 'Presença nos cultos e atividades',
     icone: 'check',
-    rotas: [],
-    emBreve: true,
+    rotas: [
+      { href: '/frequencia/chamada', rotulo: 'Registrar presença', curto: 'Chamada', icone: 'check', nivel: 'EDITOR' },
+      { href: '/frequencia/relatorio', rotulo: 'Relatório geral', curto: 'Relatório', icone: 'chart' },
+      { href: '/frequencia/pessoa', rotulo: 'Por pessoa', curto: 'Pessoa', icone: 'users' },
+      { href: '/frequencia/mes', rotulo: 'Por mês', curto: 'Mês', icone: 'calendar' },
+    ],
   },
 ] as const satisfies readonly Modulo[];
 
