@@ -15,6 +15,13 @@
       "when": 1798294323721,
       "tag": "0001_niveis_de_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798294853702,
+      "tag": "0002_componentes",
+      "breakpoints": true
     }
   ]
 }

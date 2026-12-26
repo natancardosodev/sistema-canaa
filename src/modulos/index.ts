@@ -40,6 +40,16 @@ export const MODULOS = [
     ],
   },
   {
+    id: 'componentes',
+    nome: 'Componentes',
+    descricao: 'Quem faz parte da banda',
+    icone: 'users',
+    rotas: [
+      { href: '/componentes/cadastro', rotulo: 'Cadastro', curto: 'Cadastro', icone: 'users' },
+      { href: '/componentes/relatorio', rotulo: 'Relatório', curto: 'Relatório', icone: 'chart' },
+    ],
+  },
+  {
     id: 'frequencia',
     nome: 'Frequência',
     descricao: 'Presença nos cultos e atividades',

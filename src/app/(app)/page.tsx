@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { ROTULO_NIVEL, exigirUsuario, papelNo } from '@/core/auth';
-import { MODULOS, buscarModulo, type ModuloId, type Rota } from '@/modulos';
-import { RESUMOS } from '@/modulos/resumos';
-import { IconAlert, IconArrow, IconUsers } from '@/components/icons';
+import { ROTULO_NIVEL, exigirUsuario, papelNo, podeEditar } from '@/core/auth';
+import { MODULOS, buscarModulo, type ModuloId } from '@/modulos';
+import { BlocoRepertorio } from './_painel/BlocoRepertorio';
+import { BlocoComponentes } from './_painel/BlocoComponentes';
+import { SkeletonBloco } from './_painel/Bloco';
+import { IconAlert, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { montarMenu } from '@/components/shell/menu';
@@ -16,19 +18,13 @@ function primeiroNome(nome: string | null, email: string) {
   return (nome || email.split('@')[0]).split(/\s+/)[0];
 }
 
-async function Resumo({ id }: { id: keyof typeof RESUMOS }) {
-  const itens = (await RESUMOS[id]?.()) ?? [];
-  if (!itens.length) return null;
-  return (
-    <div className="flex flex-wrap gap-6">
-      {itens.map((i) => (
-        <div key={i.rotulo}>
-          <div className="font-display text-[26px] font-semibold">{i.valor}</div>
-          <div className="text-[13px] text-muted">{i.rotulo}</div>
-        </div>
-      ))}
-    </div>
-  );
+const BLOCOS: Partial<Record<ModuloId, (p: { editor: boolean; nivel?: string }) => Promise<React.ReactNode>>> = {
+  repertorio: BlocoRepertorio,
+  componentes: BlocoComponentes,
+};
+
+function dataPorExtenso() {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 }
 
 async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchParams'] }) {
@@ -41,7 +37,7 @@ async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchPa
 
   return (
     <Pagina>
-      <PageHeader secao="Sistema Canaã" titulo={`Olá, ${primeiroNome(u.nome, u.email)}`} tituloCurto="Início" subtitulo="Estas são as funcionalidades liberadas para você." />
+      <PageHeader secao="Sistema Canaã" titulo={`Olá, ${primeiroNome(u.nome, u.email)}`} tituloCurto="Início" subtitulo={`${dataPorExtenso().replace(/^./, (l) => l.toUpperCase())}. O resumo do que você acompanha no sistema.`} />
       <Conteudo>
         {semAcesso && (
           <p role="status" className="flex items-start gap-2 rounded-lg bg-warn-soft px-3.5 py-3 text-sm text-warn">
@@ -58,44 +54,24 @@ async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchPa
           </div>
         )}
 
-        <div className="flex flex-wrap items-stretch gap-4 lg:gap-5">
-          {liberados.map((m) => (
-            <section key={m.id} className="card flex flex-[1_1_320px] flex-col gap-4 p-5 lg:p-6">
-              <div className="flex items-center gap-3.5">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white"><Icone id={m.icone} size={24} /></span>
-                <div className="flex-1">
-                  <h2 className="font-display text-[22px] font-semibold">{m.nome}</h2>
-                  <div className="text-sm text-muted">{m.descricao}</div>
-                </div>
-                <span className={`chip ${papelNo(u, m.id) === 'LEITOR' ? '' : 'bg-brand-soft! text-brand-ink!'}`}>{ROTULO_NIVEL[papelNo(u, m.id)!]}</span>
-              </div>
-              <Suspense fallback={<div className="h-[58px] animate-pulse rounded-lg bg-ground" />}>
-                <Resumo id={m.id} />
+        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5 2xl:grid-cols-3">
+          {liberados.map((m) => {
+            const B = BLOCOS[m.id];
+            const nivel = u.adminGeral ? undefined : ROTULO_NIVEL[papelNo(u, m.id)!];
+            return B ? (
+              <Suspense key={m.id} fallback={<SkeletonBloco className={m.id === 'repertorio' ? 'lg:col-span-2' : ''} />}>
+                <B editor={podeEditar(u, m.id)} nivel={nivel} />
               </Suspense>
-              <nav aria-label={`Rotas de ${m.nome}`} className="mt-1 flex flex-col">
-                {(m.rotas as readonly Rota[]).map((r) => (
-                  <Link key={r.href} href={r.href} className="flex items-center justify-between gap-3 border-t border-line-soft px-1 py-3.5 text-[15px] font-medium text-ink hover:text-link">
-                    <span>
-                      {r.rotulo}
-                      {r.publica && <span className="ml-2 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">público</span>}
-                    </span>
-                    <IconArrow size={18} className="text-muted" />
-                  </Link>
-                ))}
-              </nav>
-            </section>
-          ))}
+            ) : null;
+          })}
           {emBreve.map((m) => (
-            <section key={m.id} className="flex flex-[1_1_320px] flex-col gap-4 rounded-[14px] border border-dashed border-field bg-subtle/50 p-5 lg:p-6">
-              <div className="flex items-center gap-3.5">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-subtle text-muted"><Icone id={m.icone} size={24} /></span>
-                <div className="flex-1">
-                  <h2 className="font-display text-[22px] font-semibold text-ink-2">{m.nome}</h2>
-                  <div className="text-sm text-muted">{m.descricao}</div>
-                </div>
+            <section key={m.id} className="flex flex-col gap-2 rounded-[14px] border border-dashed border-field bg-subtle/50 p-5 lg:p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-subtle text-muted"><Icone id={m.icone} size={20} /></span>
+                <h2 className="flex-1 font-display text-[22px] font-semibold text-ink-2">{m.nome}</h2>
                 <span className="chip bg-subtle!">Em breve</span>
               </div>
-              <p className="text-[15px] leading-relaxed text-muted">Próxima funcionalidade do sistema. Quando lançar, aparece aqui e no menu para quem tiver acesso liberado.</p>
+              <p className="text-[15px] text-muted">{m.descricao}. Quando lançar, aparece aqui com os números.</p>
             </section>
           ))}
         </div>
