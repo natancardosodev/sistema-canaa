@@ -60,19 +60,33 @@ function extenso(iso: string, comAno = true) {
   return `${dia[0].toUpperCase()}${dia.slice(1)}, ${d} de ${MESES[m - 1]}${comAno ? ` de ${a}` : ''}`;
 }
 
-/** Os dois últimos domingos (hoje, se for domingo). */
-function domingos(hoje: string) {
-  const ultimo = menosDias(hoje, partes(hoje).sem);
-  return [ultimo, menosDias(ultimo, 7)];
+/** Dia da semana esperado para cada tipo de culto (0 = domingo, 6 = sábado). Congresso e Outro: qualquer dia. */
+const DIA_DO_TIPO: Record<string, number | undefined> = { DOMINGO: 0, SANTA_CEIA: 6 };
+const NOME_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** Atalhos de data conforme o tipo: os dois últimos domingos ou sábados (hoje, se for o dia); nos outros tipos, hoje e ontem. */
+function atalhosDoTipo(tipo: string, hoje: string) {
+  const dia = DIA_DO_TIPO[tipo];
+  if (dia === undefined) {
+    const ontem = menosDias(hoje, 1);
+    return [
+      { v: hoje, r: `Hoje, ${curta(hoje)}` },
+      { v: ontem, r: `Ontem, ${curta(ontem)}` },
+    ];
+  }
+  const ultimo = menosDias(hoje, (partes(hoje).sem - dia + 7) % 7);
+  return [ultimo, menosDias(ultimo, 7)].map((d) => ({ v: d, r: `${NOME_DIA[dia]}, ${curta(d)}` }));
 }
 
 function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, estado, acao, enviando }: Props & { estado: Estado; acao: (f: FormData) => void; enviando: boolean }) {
-  const atalhos = useMemo(() => domingos(hoje), [hoje]);
-  const dataInicial = inicial?.data ?? atalhos[0];
+  const tipoInicial = inicial?.tipoCulto ?? 'DOMINGO';
+  const [tipo, setTipo] = useState(tipoInicial);
+  const atalhos = useMemo(() => atalhosDoTipo(tipo, hoje), [tipo, hoje]);
+  const dataInicial = inicial?.data ?? atalhosDoTipo(tipoInicial, hoje)[0].v;
+  const ehAtalho = atalhosDoTipo(tipoInicial, hoje).some((a) => a.v === dataInicial);
   const [catalogo, setCatalogo] = useState(catalogoInicial);
-  const [quando, setQuando] = useState<string>(atalhos.includes(dataInicial) ? dataInicial : 'outra');
-  const [outraData, setOutraData] = useState(atalhos.includes(dataInicial) ? '' : dataInicial);
-  const [tipo, setTipo] = useState(inicial?.tipoCulto ?? 'DOMINGO');
+  const [quando, setQuando] = useState<string>(ehAtalho ? dataInicial : 'outra');
+  const [outraData, setOutraData] = useState(ehAtalho ? '' : dataInicial);
   const [selecionadas, setSelecionadas] = useState<{ id: number; nome: string; nova?: boolean }[]>(inicial?.musicas ?? []);
   const [busca, setBusca] = useState('');
   const [destaque, setDestaque] = useState(0);
@@ -175,7 +189,15 @@ function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, est
     });
   }
 
-  const naoDomingo = data && partes(data).sem !== 0;
+  const diaEsperado = DIA_DO_TIPO[tipo];
+  const foraDoDia = !!data && diaEsperado !== undefined && partes(data).sem !== diaEsperado;
+  const avisoDia = foraDoDia ? `. ${TIPOS_CULTO.find((t) => t.valor === tipo)?.rotulo} costuma ser no ${diaEsperado === 0 ? 'domingo' : 'sábado'}: confira se a data está certa.` : '';
+
+  function trocarTipo(novo: string) {
+    setTipo(novo);
+    // Se a data marcada era um atalho do tipo anterior, passa para o primeiro atalho do novo tipo.
+    if (quando !== 'outra') setQuando(atalhosDoTipo(novo, hoje)[0].v);
+  }
   const rotuloSalvar = enviando ? 'Salvando…' : data ? `Salvar culto de ${curta(data)}` : 'Salvar culto';
   const opcao = (on: boolean) => (on ? 'border-2 border-link bg-brand-soft' : 'border border-field bg-surface hover:bg-subtle');
   const anel = (on: boolean) => (on ? 'border-[6px] border-link' : 'border-2 border-field');
@@ -203,9 +225,33 @@ function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, est
       )}
 
       <fieldset className="flex flex-col gap-2.5">
+        <legend className="mb-2.5 text-[15px] font-semibold">Tipo do culto</legend>
+        <div className="flex flex-wrap gap-2">
+          {TIPOS_CULTO.map((t) => (
+            <label
+              key={t.valor}
+              className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] whitespace-nowrap has-focus-visible:ring-3 has-focus-visible:ring-brand/30 ${
+                tipo === t.valor ? 'border-link bg-brand-soft font-semibold text-brand-ink' : 'border-field bg-surface'
+              }`}
+            >
+              <input type="radio" name="tipoCulto" value={t.valor} checked={tipo === t.valor} onChange={() => trocarTipo(t.valor)} className="sr-only" />
+              {t.rotulo}
+            </label>
+          ))}
+        </div>
+        {tipo === 'OUTRO' && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="tipoCultoOutro" className="sr-only">Qual tipo de culto?</label>
+            <input id="tipoCultoOutro" name="tipoCultoOutro" defaultValue={inicial?.tipoCultoOutro ?? ''} placeholder="Qual? Por exemplo, culto de missões" aria-invalid={!!e.tipoCultoOutro} className="input" />
+            <Erro id="outro-erro" msg={e.tipoCultoOutro} />
+          </div>
+        )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2.5">
         <legend className="mb-2.5 text-[15px] font-semibold">Quando foi</legend>
         <div className="flex flex-wrap gap-2">
-          {[...atalhos.map((d) => ({ v: d, r: `Domingo, ${curta(d)}` })), { v: 'outra', r: 'Outra data' }].map((o) => (
+          {[...atalhos, { v: 'outra', r: 'Outra data' }].map((o) => (
             <button
               key={o.v}
               type="button"
@@ -221,35 +267,11 @@ function Form({ catalogo: catalogoInicial, inicial, hoje, lives, anteriores, est
           <div className="flex flex-col gap-1.5 sm:max-w-xs">
             <label htmlFor="outraData" className="text-sm text-muted">Escolha a data do culto</label>
             <input id="outraData" type="date" max={hoje} value={outraData} onChange={(ev) => setOutraData(ev.target.value)} aria-invalid={!!e.data} className="input border-link" />
-            {data && <p className={`text-sm ${naoDomingo ? 'text-gold' : 'text-muted'}`}>{extenso(data)}{naoDomingo ? '. Não é domingo: confira se a data está certa.' : ''}</p>}
+            {data && <p className={`text-sm ${foraDoDia ? 'text-gold' : 'text-muted'}`}>{extenso(data)}{avisoDia}</p>}
           </div>
         )}
         {tentou && !data && <Erro id="data-erro" msg="Escolha a data do culto." />}
         <Erro id="data-erro-srv" msg={e.data} />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-2.5">
-        <legend className="mb-2.5 text-[15px] font-semibold">Que culto</legend>
-        <div className="flex flex-wrap gap-2">
-          {TIPOS_CULTO.map((t) => (
-            <label
-              key={t.valor}
-              className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-[15px] whitespace-nowrap has-focus-visible:ring-3 has-focus-visible:ring-brand/30 ${
-                tipo === t.valor ? 'border-link bg-brand-soft font-semibold text-brand-ink' : 'border-field bg-surface'
-              }`}
-            >
-              <input type="radio" name="tipoCulto" value={t.valor} checked={tipo === t.valor} onChange={() => setTipo(t.valor)} className="sr-only" />
-              {t.rotulo}
-            </label>
-          ))}
-        </div>
-        {tipo === 'OUTRO' && (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="tipoCultoOutro" className="sr-only">Qual tipo de culto?</label>
-            <input id="tipoCultoOutro" name="tipoCultoOutro" defaultValue={inicial?.tipoCultoOutro ?? ''} placeholder="Qual? Por exemplo, culto de missões" aria-invalid={!!e.tipoCultoOutro} className="input" />
-            <Erro id="outro-erro" msg={e.tipoCultoOutro} />
-          </div>
-        )}
       </fieldset>
 
       <section aria-labelledby="ordemT" className="flex flex-col gap-2.5">

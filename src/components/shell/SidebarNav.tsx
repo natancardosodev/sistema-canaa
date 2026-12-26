@@ -112,11 +112,11 @@ export function SidebarNav({ menu }: { menu: DadosMenu }) {
         )}
       </nav>
       <details className="group relative mt-auto">
-        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-line p-3 hover:bg-subtle group-open:border-link [&::-webkit-details-marker]:hidden">
+        <summary aria-label={`${usuario.nome || usuario.email}, ${usuario.papel}. Conta e aparência`} className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-line p-3 hover:bg-subtle group-open:border-link [&::-webkit-details-marker]:hidden">
           <Avatar nome={usuario.nome} email={usuario.email} foto={usuario.foto} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold">{usuario.nome || usuario.email}</div>
-            <div className="truncate text-[13px] text-muted">Conta e aparência</div>
+            <div className="truncate text-[13px] text-muted">{usuario.papel}</div>
           </div>
           <IconChevron size={16} className="-rotate-90 text-muted" />
         </summary>
