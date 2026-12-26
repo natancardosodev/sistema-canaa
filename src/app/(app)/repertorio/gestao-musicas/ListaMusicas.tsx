@@ -43,7 +43,7 @@ function esquecida(m: MusicaLinha) {
 
 type Aviso = { texto: string; desfazer?: () => void };
 
-export function ListaMusicas({ inicial, total, ctx, porPagina }: { inicial: MusicaLinha[]; total: number; ctx: Ctx; porPagina: number }) {
+export function ListaMusicas({ inicial, total, ctx, porPagina, podeEditar, podeExcluir }: { inicial: MusicaLinha[]; total: number; ctx: Ctx; porPagina: number; podeEditar: boolean; podeExcluir: boolean }) {
   const router = useRouter();
   const [linhas, setLinhas] = useState(inicial);
   const [pagina, setPagina] = useState(1);
@@ -133,7 +133,7 @@ export function ListaMusicas({ inicial, total, ctx, porPagina }: { inicial: Musi
                   </div>
                   <div className={`text-sm ${esquecida(m) ? 'text-gold' : 'text-muted'}`}>{info(m)}</div>
                 </div>
-                <button
+                {podeEditar && <button
                   type="button"
                   onClick={() => setAberto(on ? null : m.id)}
                   aria-expanded={on}
@@ -141,9 +141,9 @@ export function ListaMusicas({ inicial, total, ctx, porPagina }: { inicial: Musi
                   className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-subtle ${on ? 'bg-brand-soft text-brand-ink' : ''}`}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
-                </button>
+                </button>}
               </div>
-              {on && (
+              {podeEditar && on && (
                 <div className="flex flex-wrap gap-2 pb-3 pl-[52px] lg:pl-[60px]">
                   <Link href={editarHref(ctx, m.id)} className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-field bg-surface px-3.5 text-[15px] hover:bg-subtle">
                     <IconEdit size={16} />Editar
@@ -157,7 +157,7 @@ export function ListaMusicas({ inicial, total, ctx, porPagina }: { inicial: Musi
                       <IconRestore size={16} />Reativar
                     </button>
                   )}
-                  {m.vezes === 0 && (
+                  {podeExcluir && m.vezes === 0 && (
                     <button type="button" onClick={() => excluir(m)} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] px-3 text-[15px] text-warn hover:underline">
                       <IconTrash size={16} />Excluir
                     </button>

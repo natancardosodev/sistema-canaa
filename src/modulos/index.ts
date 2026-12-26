@@ -13,6 +13,8 @@ export type Rota = {
   icone: IconeId;
   /** Abre sem login. */
   publica?: boolean;
+  /** Nível mínimo para ver a rota no menu (padrão: Leitor). */
+  nivel?: 'EDITOR';
 };
 
 export type Modulo = {
@@ -33,7 +35,7 @@ export const MODULOS = [
     icone: 'music',
     rotas: [
       { href: '/repertorio/gestao-musicas', rotulo: 'Gestão de músicas', curto: 'Músicas', icone: 'music' },
-      { href: '/repertorio/cadastro-apresentacoes', rotulo: 'Registrar culto', curto: 'Registrar', icone: 'calendar' },
+      { href: '/repertorio/cadastro-apresentacoes', rotulo: 'Registrar culto', curto: 'Registrar', icone: 'calendar', nivel: 'EDITOR' },
       { href: '/repertorio/relatorio-geral', rotulo: 'Relatório geral', curto: 'Relatório', icone: 'chart', publica: true },
     ],
   },

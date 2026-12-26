@@ -21,7 +21,7 @@ function ehDuplicado(e: unknown) {
 }
 
 export async function salvarMusica(_: Estado, form: FormData): Promise<Estado> {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'EDITOR');
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.', erros: { nome: 'Muitas alterações seguidas. Aguarde um pouco.' } };
   const r = esquema.safeParse({ id: form.get('id') || undefined, numero: form.get('numero'), nome: form.get('nome') });
   if (!r.success) {
@@ -44,7 +44,7 @@ export async function salvarMusica(_: Estado, form: FormData): Promise<Estado> {
 
 /** Cadastro rápido a partir do formulário de apresentações. */
 export async function criarMusicaRapida(nome: string): Promise<{ id: number; numero: number; nome: string } | { erro: string }> {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'EDITOR');
   const n = nome.trim();
   if (!n) return { erro: 'Informe o nome da música' };
   if (n.length > 150) return { erro: 'Nome muito longo' };
@@ -64,7 +64,7 @@ export async function criarMusicaRapida(nome: string): Promise<{ id: number; num
 
 /** Inativa ou reativa. Música inativa some do registro de cultos, mas o histórico continua. */
 export async function definirAtivo(id: number, ativo: boolean): Promise<{ ok: true } | { erro: string }> {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'EDITOR');
   if (!Number.isInteger(id) || id <= 0) return { erro: 'Música inválida' };
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.' };
   await db.update(musicas).set({ ativo }).where(eq(musicas.id, id));
@@ -85,7 +85,7 @@ export async function maisMusicas(ctx: { q: string; situacao: string; pagina: nu
  * então só mudam as músicas que saíram do lugar (e as que abriram espaço).
  */
 export async function salvarNumeracao(ids: number[]): Promise<{ ok: true; mudaram: number } | { erro: string }> {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'EDITOR');
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erro: 'Muitas alterações seguidas. Aguarde um pouco.' };
   const r = z.array(z.number().int().positive()).max(5000).safeParse(ids);
   if (!r.success) return { erro: 'Lista inválida' };
@@ -109,7 +109,7 @@ export async function salvarNumeracao(ids: number[]): Promise<{ ok: true; mudara
 
 /** Exclui uma música que nunca foi tocada. Se já foi tocada, só inativa, para manter o histórico. */
 export async function excluirMusica(id: number): Promise<{ ok: true; acao: 'excluida' | 'inativada' } | { erro: string }> {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'ADMIN');
   if (!Number.isInteger(id) || id <= 0) return { erro: 'Música inválida' };
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })

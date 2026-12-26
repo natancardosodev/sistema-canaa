@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { exigirModulo } from '@/core/auth';
+import { exigirModulo, podeExcluir } from '@/core/auth';
 import { buscarApresentacao, catalogo, ultimasApresentacoes } from '@/modulos/repertorio/dados';
 import { excluirApresentacao } from '@/modulos/repertorio/acoes/apresentacoes';
 import { br, diaSemana, hojeISO } from '@/lib/datas';
@@ -15,7 +15,7 @@ import { ultimasLives } from '@/modulos/repertorio/youtube';
 export const metadata: Metadata = { title: 'Registrar culto' };
 
 async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio/cadastro-apresentacoes'>['searchParams'] }) {
-  await exigirModulo('repertorio');
+  const u = await exigirModulo('repertorio', 'EDITOR');
   await io();
   const sp = await searchParams;
   const editarId = Number(sp.editar) || 0;
@@ -31,7 +31,7 @@ async function Cadastro({ searchParams }: { searchParams: PageProps<'/repertorio
         <div className="flex flex-col items-start gap-6 xl:flex-row">
           <section className="w-full min-w-0 flex-1 lg:card lg:p-7">
             <ApresentacaoForm catalogo={musicas} inicial={editando} hoje={hojeISO()} lives={lives} anteriores={anteriores} />
-            {editando && (
+            {editando && podeExcluir(u) && (
               <form action={excluirApresentacao} className="mt-4 flex justify-end">
                 <input type="hidden" name="id" value={editando.id} />
                 <BotaoConfirmar mensagem={`Excluir o registro do culto de ${br(editando.data)}? Isso não pode ser desfeito.`} className="cursor-pointer text-sm font-semibold text-warn hover:underline">

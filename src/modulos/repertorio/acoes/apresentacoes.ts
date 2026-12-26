@@ -29,7 +29,7 @@ const esquema = z
   .refine((v) => v.tipoCulto !== 'OUTRO' || !!v.tipoCultoOutro, { path: ['tipoCultoOutro'], message: 'Descreva o tipo do culto' });
 
 export async function salvarApresentacao(_: Estado, form: FormData): Promise<Estado> {
-  const usuario = await exigirModulo('repertorio');
+  const usuario = await exigirModulo('repertorio', 'EDITOR');
   if (!(await dentroDoLimite('escrita', 120, 10 * 60_000))) return { erros: { data: 'Muitas alterações seguidas. Aguarde um pouco.' } };
   let ids: unknown = [];
   try {
@@ -76,7 +76,7 @@ export async function salvarApresentacao(_: Estado, form: FormData): Promise<Est
 }
 
 export async function excluirApresentacao(form: FormData) {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'ADMIN');
   await db.delete(apresentacoes).where(eq(apresentacoes.id, Number(form.get('id'))));
   redirect('/repertorio/cadastro-apresentacoes');
 }

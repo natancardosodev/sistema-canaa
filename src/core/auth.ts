@@ -43,20 +43,31 @@ export const getUsuario = cache(async (): Promise<Usuario | null> => {
   return { id, email, nome, foto, adminGeral, acessos: mapa };
 });
 
-/** Papel efetivo da pessoa numa funcionalidade (admin geral é admin em todas). */
-export function papelNo(u: Usuario, modulo: ModuloId): Papel | null {
+/** Nível efetivo numa funcionalidade: ADMIN para o admin geral, EDITOR, LEITOR ou null (sem acesso). */
+export type Nivel = 'ADMIN' | Papel;
+const PESO: Record<Nivel, number> = { LEITOR: 1, EDITOR: 2, ADMIN: 3 };
+
+export function papelNo(u: Usuario, modulo: ModuloId): Nivel | null {
   if (u.adminGeral) return 'ADMIN';
   return u.acessos[modulo] ?? null;
+}
+
+/** Tem ao menos o nível pedido na funcionalidade. */
+export function temNivel(u: Usuario | null, modulo: ModuloId, minimo: Nivel = 'LEITOR') {
+  const n = u ? papelNo(u, modulo) : null;
+  return !!n && PESO[n] >= PESO[minimo];
 }
 
 export function podeAcessar(u: Usuario, modulo: ModuloId) {
   return papelNo(u, modulo) !== null;
 }
 
-/** Funcionalidades cujos usuários a pessoa pode gerenciar. */
-export function modulosGerenciaveis(u: Usuario): ModuloId[] {
-  return IDS_MODULOS.filter((m) => papelNo(u, m) === 'ADMIN');
-}
+/** Ver, adicionar e editar (inclusive dados pessoais): editor ou admin geral. */
+export const podeEditar = (u: Usuario | null, modulo: ModuloId) => temNivel(u, modulo, 'EDITOR');
+/** Excluir: só o admin geral. */
+export const podeExcluir = (u: Usuario | null) => !!u?.adminGeral;
+
+export const ROTULO_NIVEL: Record<Nivel, string> = { ADMIN: 'Admin geral', EDITOR: 'Editor', LEITOR: 'Leitor' };
 
 export async function exigirUsuario(): Promise<Usuario> {
   const u = await getUsuario();
@@ -64,20 +75,18 @@ export async function exigirUsuario(): Promise<Usuario> {
   return u;
 }
 
-/** Exige acesso à funcionalidade; sem acesso, volta para o Início. */
-export async function exigirModulo(modulo: ModuloId, papel?: Papel): Promise<Usuario> {
+/** Exige o nível na funcionalidade (por padrão, só ter acesso). Sem ele, volta para o Início. */
+export async function exigirModulo(modulo: ModuloId, minimo: Nivel = 'LEITOR'): Promise<Usuario> {
   const u = await exigirUsuario();
-  const p = papelNo(u, modulo);
-  if (!p || (papel === 'ADMIN' && p !== 'ADMIN')) redirect('/?sem-acesso=' + modulo);
+  if (!temNivel(u, modulo, minimo)) redirect('/?sem-acesso=' + modulo);
   return u;
 }
 
-/** Exige poder gerenciar usuários de ao menos uma funcionalidade. */
-export async function exigirGestor(): Promise<Usuario & { gerencia: ModuloId[] }> {
+/** Exige ser admin geral: único que gerencia acessos. */
+export async function exigirAdminGeral(): Promise<Usuario> {
   const u = await exigirUsuario();
-  const gerencia = modulosGerenciaveis(u);
-  if (!gerencia.length) redirect('/');
-  return { ...u, gerencia };
+  if (!u.adminGeral) redirect('/');
+  return u;
 }
 
 /** Registra o login de um e-mail cadastrado. Retorna null quando o e-mail não está cadastrado. */

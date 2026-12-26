@@ -14,8 +14,8 @@ export type UsuarioLinha = {
   acessos: Acessos;
 };
 
-/** Usuários com os acessos de cada um. Quem não é admin geral vê só quem usa as funcionalidades que gerencia. */
-export async function listarUsuarios(gerencia: ModuloId[], adminGeral: boolean): Promise<UsuarioLinha[]> {
+/** Usuários com os acessos de cada um (tela do admin geral). */
+export async function listarUsuarios(): Promise<UsuarioLinha[]> {
   const linhas = await db
     .select({
       id: usuarios.id,
@@ -31,11 +31,9 @@ export async function listarUsuarios(gerencia: ModuloId[], adminGeral: boolean):
     .groupBy(usuarios.id)
     .orderBy(sql`${usuarios.adminGeral} desc`, sql`${usuarios.ultimoAcesso} is null`, asc(usuarios.email));
 
-  const todos = linhas.map(({ lista, ...u }) => {
+  return linhas.map(({ lista, ...u }) => {
     const mapa: Acessos = {};
     for (const a of lista) if ((IDS_MODULOS as string[]).includes(a.modulo)) mapa[a.modulo as ModuloId] = a.papel;
     return { ...u, acessos: mapa };
   });
-  if (adminGeral) return todos;
-  return todos.filter((u) => !u.adminGeral && gerencia.some((m) => u.acessos[m]));
 }

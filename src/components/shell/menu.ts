@@ -1,5 +1,5 @@
 import 'server-only';
-import { papelNo, podeAcessar, type Usuario } from '@/core/auth';
+import { ROTULO_NIVEL, papelNo, podeAcessar, temNivel, type Usuario } from '@/core/auth';
 import { MODULOS, type IconeId, type Rota } from '@/modulos';
 
 export type ItemModulo = {
@@ -20,7 +20,9 @@ export type DadosMenu = {
 function rotuloPapel(u: Usuario) {
   if (u.adminGeral) return 'Admin geral';
   const meus = MODULOS.filter((m) => papelNo(u, m.id));
-  if (meus.length === 1) return `${meus[0].nome} · ${papelNo(u, meus[0].id) === 'ADMIN' ? 'Admin' : 'Membro'}`;
+  const niveis = new Set(meus.map((m) => papelNo(u, m.id)!));
+  if (meus.length === 1) return `${meus[0].nome} · ${ROTULO_NIVEL[papelNo(u, meus[0].id)!]}`;
+  if (niveis.size === 1) return `${ROTULO_NIVEL[[...niveis][0]]} · ${meus.length} funcionalidades`;
   return `${meus.length} funcionalidades`;
 }
 
@@ -30,7 +32,7 @@ export function montarMenu(u: Usuario | null): DadosMenu {
   for (const m of MODULOS) {
     const rotas = m.rotas as readonly Rota[];
     const liberado = u ? podeAcessar(u, m.id) : false;
-    const visiveis = liberado ? rotas : rotas.filter((r) => r.publica);
+    const visiveis = rotas.filter((r) => r.publica || (liberado && temNivel(u, m.id, r.nivel ?? 'LEITOR')));
     const emBreve = 'emBreve' in m && m.emBreve === true;
     if (emBreve ? !u : !visiveis.length) continue;
     modulos.push({
@@ -43,7 +45,7 @@ export function montarMenu(u: Usuario | null): DadosMenu {
   }
   return {
     modulos,
-    gestor: !!u && MODULOS.some((m) => papelNo(u, m.id) === 'ADMIN'),
+    gestor: !!u?.adminGeral,
     usuario: u ? { nome: u.nome, email: u.email, foto: u.foto, papel: rotuloPapel(u) } : null,
   };
 }

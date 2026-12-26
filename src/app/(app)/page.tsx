@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { exigirUsuario, papelNo } from '@/core/auth';
-import { MODULOS, buscarModulo, type Rota } from '@/modulos';
+import { ROTULO_NIVEL, exigirUsuario, papelNo } from '@/core/auth';
+import { MODULOS, buscarModulo, type ModuloId, type Rota } from '@/modulos';
 import { RESUMOS } from '@/modulos/resumos';
 import { IconAlert, IconArrow, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
@@ -46,7 +46,9 @@ async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchPa
         {semAcesso && (
           <p role="status" className="flex items-start gap-2 rounded-lg bg-warn-soft px-3.5 py-3 text-sm text-warn">
             <IconAlert size={18} className="mt-px shrink-0" />
-            Você não tem acesso a {semAcesso.nome}. Peça a um administrador para liberar.
+            {papelNo(u, semAcesso.id as ModuloId)
+              ? `Essa tela de ${semAcesso.nome} é para editores. Seu acesso é de leitura; peça ao admin geral se precisar editar.`
+              : `Você não tem acesso a ${semAcesso.nome}. Peça ao admin geral para liberar.`}
           </p>
         )}
 
@@ -65,7 +67,7 @@ async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchPa
                   <h2 className="font-display text-[22px] font-semibold">{m.nome}</h2>
                   <div className="text-sm text-muted">{m.descricao}</div>
                 </div>
-                <span className={`chip ${papelNo(u, m.id) === 'ADMIN' ? 'bg-brand-soft! text-brand-ink!' : ''}`}>{papelNo(u, m.id) === 'ADMIN' ? 'Admin' : 'Membro'}</span>
+                <span className={`chip ${papelNo(u, m.id) === 'LEITOR' ? '' : 'bg-brand-soft! text-brand-ink!'}`}>{ROTULO_NIVEL[papelNo(u, m.id)!]}</span>
               </div>
               <Suspense fallback={<div className="h-[58px] animate-pulse rounded-lg bg-ground" />}>
                 <Resumo id={m.id} />

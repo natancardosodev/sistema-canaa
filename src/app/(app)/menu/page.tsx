@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { exigirUsuario, papelNo } from '@/core/auth';
+import { ROTULO_NIVEL, exigirUsuario, papelNo } from '@/core/auth';
 import type { ModuloId } from '@/modulos';
 import { IconChevron, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
@@ -50,7 +50,7 @@ async function Menu() {
                 <div className="flex-1">
                   <div className="font-bold">{m.nome}</div>
                   <div className="text-[13px] text-muted">
-                    {papelNo(u, m.id as ModuloId) === 'ADMIN' ? 'Admin' : papelNo(u, m.id as ModuloId) ? 'Membro' : 'Só páginas públicas'}
+                    {papelNo(u, m.id as ModuloId) ? ROTULO_NIVEL[papelNo(u, m.id as ModuloId)!] : 'Só páginas públicas'}
                   </div>
                 </div>
               </div>

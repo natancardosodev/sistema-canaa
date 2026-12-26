@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { exigirModulo } from '@/core/auth';
+import { exigirModulo, podeEditar, podeExcluir } from '@/core/auth';
 import { buscarMusica, catalogo, contarMusicas, listarMusicas, POR_PAGINA, proximoNumero } from '@/modulos/repertorio/dados';
 import { Carregando, Conteudo, PageHeader, Pagina } from '@/components/shell/PageHeader';
 import { IconPlus, IconSearch, IconX } from '@/components/icons';
@@ -25,12 +25,13 @@ function url(sp: { q?: string; situacao?: string; pagina?: number; editar?: numb
 }
 
 async function Gestao({ searchParams }: { searchParams: PageProps<'/repertorio/gestao-musicas'>['searchParams'] }) {
-  await exigirModulo('repertorio');
+  const u = await exigirModulo('repertorio');
+  const editor = podeEditar(u, 'repertorio');
   const sp = await searchParams;
   const q = str(sp.q);
   const situacao = ['ativas', 'inativas', 'todas'].includes(str(sp.situacao)) ? str(sp.situacao) : 'ativas';
-  const editarId = Number(str(sp.editar)) || 0;
-  const nova = str(sp.nova) === '1';
+  const editarId = editor ? Number(str(sp.editar)) || 0 : 0;
+  const nova = editor && str(sp.nova) === '1';
   const ctx = { q, situacao };
 
   const [{ linhas, total }, contagem, nomes, proximo, editando] = await Promise.all([
@@ -54,12 +55,12 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/repertorio/g
         tituloCurto="Músicas"
         subtitulo={`${contagem.ativas} ${contagem.ativas === 1 ? 'ativa' : 'ativas'} e ${contagem.inativas} ${contagem.inativas === 1 ? 'inativa' : 'inativas'}. Só as ativas aparecem no registro de cultos.`}
         acao={
-          <Link href={url({ ...ctx, nova: true })} className="btn-primary xl:hidden">
+          editor && <Link href={url({ ...ctx, nova: true })} className="btn-primary xl:hidden">
             <IconPlus size={18} />Nova música
           </Link>
         }
         acaoMobile={
-          <Link href={url({ ...ctx, nova: true })} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-link bg-surface px-3.5 text-[15px] font-semibold text-link">
+          editor && <Link href={url({ ...ctx, nova: true })} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-link bg-surface px-3.5 text-[15px] font-semibold text-link">
             <IconPlus size={18} />Nova
           </Link>
         }
@@ -97,13 +98,13 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/repertorio/g
 
             <div className="flex items-center justify-between gap-3 px-1 pt-1 lg:px-4">
               <span className="text-sm text-muted">{total} {total === 1 ? 'música' : 'músicas'}</span>
-              <Link href="/repertorio/gestao-musicas/numeracao" className="link min-h-11 content-center text-[15px]">Reorganizar a numeração</Link>
+              {editor && <Link href="/repertorio/gestao-musicas/numeracao" className="link min-h-11 content-center text-[15px]">Reorganizar a numeração</Link>}
             </div>
-            <ListaMusicas key={`${q}|${situacao}`} inicial={linhas} total={total} ctx={{ q, situacao }} porPagina={POR_PAGINA} />
+            <ListaMusicas key={`${q}|${situacao}`} inicial={linhas} total={total} ctx={{ q, situacao }} porPagina={POR_PAGINA} podeEditar={editor} podeExcluir={podeExcluir(u)} />
           </section>
 
           {/* Painel do formulário: lateral no computador, folha inferior no celular */}
-          <div className={`${painelAberto ? 'fixed inset-0 z-40 flex flex-col justify-end bg-black/55 lg:items-center lg:justify-center' : 'hidden'} xl:static xl:z-auto xl:block xl:w-[340px] xl:shrink-0 xl:bg-transparent`}>
+          {editor && <div className={`${painelAberto ? 'fixed inset-0 z-40 flex flex-col justify-end bg-black/55 lg:items-center lg:justify-center' : 'hidden'} xl:static xl:z-auto xl:block xl:w-[340px] xl:shrink-0 xl:bg-transparent`}>
             <Link href={url(ctx)} aria-label="Fechar" tabIndex={-1} className="absolute inset-0 xl:hidden" />
             <section className="relative max-h-[90dvh] w-full overflow-y-auto rounded-t-[20px] bg-surface px-5 pt-3 pb-7 lg:max-w-md lg:rounded-[14px] lg:p-6 xl:max-h-none xl:card">
               <div className="mx-auto mb-3 h-[5px] w-10 rounded-full bg-field lg:hidden" />
@@ -112,7 +113,7 @@ async function Gestao({ searchParams }: { searchParams: PageProps<'/repertorio/g
               </Link>
               <MusicaForm musica={editando} proximoNumero={proximo} nomes={nomes} />
             </section>
-          </div>
+          </div>}
         </div>
       </Conteudo>
     </Pagina>

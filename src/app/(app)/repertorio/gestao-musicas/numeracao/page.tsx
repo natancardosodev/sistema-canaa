@@ -9,7 +9,7 @@ import { EditorNumeracao } from './EditorNumeracao';
 export const metadata: Metadata = { title: 'Reorganizar a numeração' };
 
 async function Numeracao() {
-  await exigirModulo('repertorio');
+  await exigirModulo('repertorio', 'EDITOR');
   const lista = await db.select({ id: musicas.id, numero: musicas.numero, nome: musicas.nome, ativo: musicas.ativo }).from(musicas).orderBy(asc(musicas.numero));
   return (
     <Pagina>
