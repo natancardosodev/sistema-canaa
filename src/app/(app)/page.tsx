@@ -8,6 +8,7 @@ import { BlocoRepertorio } from './_painel/BlocoRepertorio';
 import { BlocoComponentes } from './_painel/BlocoComponentes';
 import { BlocoAniversarios } from './_painel/BlocoAniversarios';
 import { BlocoFrequencia } from './_painel/BlocoFrequencia';
+import { BlocoPatrimonio } from './_painel/BlocoPatrimonio';
 import { SkeletonBloco } from './_painel/Bloco';
 import { IconAlert, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
@@ -25,6 +26,7 @@ const BLOCOS: Partial<Record<ModuloId, (p: { editor: boolean; nivel?: string }) 
   componentes: BlocoComponentes,
   aniversarios: BlocoAniversarios,
   frequencia: BlocoFrequencia,
+  patrimonio: BlocoPatrimonio,
 };
 
 function dataPorExtenso() {

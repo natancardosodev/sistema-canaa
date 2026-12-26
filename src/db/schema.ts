@@ -3,3 +3,4 @@ export * from './core';
 export * from '@/modulos/repertorio/schema';
 export * from '@/modulos/componentes/schema';
 export * from '@/modulos/frequencia/schema';
+export * from '@/modulos/patrimonio/schema';

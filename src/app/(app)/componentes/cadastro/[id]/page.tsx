@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { exigirModulo, podeExcluir } from '@/core/auth';
+import { exigirModulo, podeAcessar, podeExcluir } from '@/core/auth';
+import { itensDoComponente } from '@/modulos/patrimonio/dados';
+import { descreverItem, rotuloSituacao } from '@/modulos/patrimonio/constantes';
 import { buscarComponente } from '@/modulos/componentes/dados';
 import { excluirComponente } from '@/modulos/componentes/acoes/componentes';
 import { hojeISO } from '@/lib/datas';
@@ -18,6 +20,7 @@ async function Editar({ params }: { params: PageProps<'/componentes/cadastro/[id
   const novo = id === 'novo';
   const comp = novo ? null : await buscarComponente(Number(id) || 0);
   if (!novo && !comp) notFound();
+  const itens = comp && podeAcessar(u, 'patrimonio') ? await itensDoComponente(comp.id) : [];
 
   return (
     <Pagina>
@@ -27,6 +30,22 @@ async function Editar({ params }: { params: PageProps<'/componentes/cadastro/[id
         <div className="w-full max-w-3xl lg:card lg:p-7">
           <ComponenteForm inicial={comp} hoje={hojeISO()} />
         </div>
+        {itens.length > 0 && (
+          <section aria-label="Itens do patrimônio" className="card max-w-3xl p-5">
+            <h2 className="mb-2 font-display text-xl font-semibold">Itens do patrimônio com {comp?.nomeCurto || comp?.nome.split(' ')[0]}</h2>
+            <ul className="flex flex-col">
+              {itens.map((i) => (
+                <li key={i.id} className="border-t border-line-soft first:border-0">
+                  <Link href={`/patrimonio/itens/${i.id}`} className="flex items-baseline gap-3 py-2.5 hover:underline">
+                    <span className="font-mono font-semibold">{i.codigo}</span>
+                    <span className="flex-1">{descreverItem(i)}</span>
+                    <span className="text-sm text-muted">{rotuloSituacao(i.situacao)}{i.condicao !== 'BOM' ? ' · com defeito' : ''}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {comp && podeExcluir(u) && (
           <form action={excluirComponente} className="max-w-3xl">
             <input type="hidden" name="id" value={comp.id} />

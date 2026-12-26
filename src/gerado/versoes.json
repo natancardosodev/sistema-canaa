@@ -1,6 +1,18 @@
 {
-  "atual": "1.11",
+  "atual": "1.12",
   "versoes": [
+    {
+      "versao": "1.12",
+      "hash": "18370a9",
+      "data": "2026-12-26T12:13:58-03:00",
+      "titulo": "Auditoria: veja quem criou, editou ou excluiu cada registro",
+      "itens": [
+        "Nova tela Auditoria (Administração), só para o admin geral: mostra quem fez cada alteração, o que foi mexido e o dia e a hora exatos.",
+        "Filtre por pessoa, funcionalidade, tipo de ação (criou, editou, excluiu) e período, ou busque por nome, e-mail ou registro.",
+        "Fica registrado: músicas (cadastro, inativação, exclusão e mudança de numeração), cultos, componentes (cadastro, situação e exclusão), chamadas da Frequência e mudanças de acesso de usuários.",
+        "O admin geral continua podendo excluir músicas, cultos, componentes, chamadas e usuários. Cada exclusão também fica no registro."
+      ]
+    },
     {
       "versao": "1.11",
       "hash": "a49435b",

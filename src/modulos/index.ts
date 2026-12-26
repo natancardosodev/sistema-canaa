@@ -3,7 +3,7 @@
 // Para criar uma funcionalidade: crie src/modulos/<id>/ (schema, dados, ações), as rotas em
 // src/app/(app)/<id>/, e registre-a abaixo.
 
-export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image';
+export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image' | 'box' | 'swap';
 
 export type Rota = {
   href: string;
@@ -69,6 +69,17 @@ export const MODULOS = [
       { href: '/frequencia/relatorio', rotulo: 'Relatório geral', curto: 'Relatório', icone: 'chart' },
       { href: '/frequencia/pessoa', rotulo: 'Por pessoa', curto: 'Pessoa', icone: 'users' },
       { href: '/frequencia/mes', rotulo: 'Por mês', curto: 'Mês', icone: 'calendar' },
+    ],
+  },
+  {
+    id: 'patrimonio',
+    nome: 'Patrimônio',
+    descricao: 'Instrumentos, estantes, pastas e equipamentos da banda',
+    icone: 'box',
+    rotas: [
+      { href: '/patrimonio/itens', rotulo: 'Itens', curto: 'Itens', icone: 'box' },
+      { href: '/patrimonio/movimentacoes', rotulo: 'Movimentações', curto: 'Movimentar', icone: 'swap' },
+      { href: '/patrimonio/relatorio', rotulo: 'Relatório', curto: 'Relatório', icone: 'chart' },
     ],
   },
 ] as const satisfies readonly Modulo[];

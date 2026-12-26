@@ -6,6 +6,6 @@ export default defineConfig({
   schema: ['./src/db/core.ts', './src/modulos/*/schema.ts'],
   out: './drizzle',
   dialect: 'postgresql',
-  schemaFilter: ['core', 'repertorio', 'componentes', 'frequencia'],
+  schemaFilter: ['core', 'repertorio', 'componentes', 'frequencia', 'patrimonio'],
   dbCredentials: { url: process.env.DATABASE_URL! },
 });
