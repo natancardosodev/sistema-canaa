@@ -24,7 +24,7 @@ export function NovoCard({ quadro, opcoes, onFechar }: Contexto & { onFechar: ()
         <header className="flex items-center gap-3 border-b border-line px-5 py-3 lg:px-7">
           <h2 className="flex-1 font-display text-[22px] font-semibold">Nova tarefa · {quadro.nome}</h2>
           <button type="button" onClick={onFechar} aria-label="Fechar" className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-subtle">
-            <IconX size={20} />
+            <IconX size={24} strokeWidth={2.5} />
           </button>
         </header>
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5 lg:px-7">

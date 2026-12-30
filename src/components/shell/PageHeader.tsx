@@ -1,5 +1,14 @@
 import type { IconeId } from '@/modulos';
+import Link from 'next/link';
 import { BrandMark } from './Brand';
+
+function IconVoltar() {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}
 
 const SOBRE = 'text-xs font-semibold tracking-wider uppercase';
 
@@ -24,7 +33,17 @@ export function PageHeader({
   return (
     <>
       <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-3 border-b border-line bg-ground/95 py-3.5 pr-3 pl-5 text-ink backdrop-blur lg:hidden">
-        <BrandMark size={36} icone={icone} />
+        {tituloCurto === 'Início' ? (
+          <BrandMark size={36} icone={icone} />
+        ) : (
+          // Fora do Início, a seta volta para o Início. Ela tem a própria área de toque, afastada do ícone.
+          <>
+            <Link href="/" aria-label="Voltar ao Início" className="-mr-2 -ml-3 flex h-11 w-10 shrink-0 items-center justify-center rounded-xl text-ink active:bg-subtle">
+              <IconVoltar />
+            </Link>
+            <BrandMark size={36} icone={icone} />
+          </>
+        )}
         <div className="min-w-0 flex-1">
           {secao && <div className={`${SOBRE} text-muted`}>{secao}</div>}
           <h1 className="font-display text-[22px] leading-tight font-semibold">{tituloCurto ?? titulo}</h1>

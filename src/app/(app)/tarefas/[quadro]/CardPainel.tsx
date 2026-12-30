@@ -93,7 +93,7 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
             ))}
           <form method="dialog">
             <button aria-label="Fechar a tarefa" className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-subtle">
-              <IconX size={20} />
+              <IconX size={24} strokeWidth={2.5} />
             </button>
           </form>
         </header>

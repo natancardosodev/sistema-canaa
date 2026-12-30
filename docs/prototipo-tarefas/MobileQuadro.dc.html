@@ -19,7 +19,7 @@ button,textarea{font-family:inherit}
 <div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f2f2; color: #1f1a1b; font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
   <sc-if value="{{ novo }}" hint-placeholder-val="{{ false }}">
     <header style="background: #ffffff; border-bottom: 1px solid #ddd6d6; padding: 10px 12px; display: flex; align-items: center; gap: 8px">
-      <button type="button" onClick="{{ fecharNovo }}" aria-label="Voltar ao quadro" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: #3f3738">‹</button>
+      <button type="button" onClick="{{ fecharNovo }}" aria-label="Voltar ao quadro" style="width: 44px; height: 44px; border: 0; background: transparent; color: #1f1a1b; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
       <h1 style="flex: 1; margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 700">Nova tarefa</h1>
     </header>
     <div style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px">
@@ -38,7 +38,7 @@ button,textarea{font-family:inherit}
   </sc-if>
   <sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}">
     <header style="background: #ffffff; border-bottom: 1px solid #ddd6d6; padding: 14px 16px 12px; display: flex; align-items: center; gap: 12px">
-      <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #7a1020; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg></span>
+      <a href="MobileInicio.dc.html" aria-label="Voltar ao Início" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; margin-left: -10px; margin-right: -8px; color: #1f1a1b"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #7a1020; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg></span>
       <div style="flex: 1"><div style="font-size: 13px; color: #625a5b">Tarefas</div><h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700; line-height: 1.1">Secretaria</h1></div>
       <button type="button" onClick="{{ abrirNovo }}" style="height: 44px; padding: 0 14px; border: 1px solid #8b1526; border-radius: 10px; background: #ffffff; color: #8b1526; font-size: 15px; font-weight: 600">+ Novo</button>
     </header>
@@ -72,7 +72,7 @@ button,textarea{font-family:inherit}
 
   <sc-if value="{{ aberto }}" hint-placeholder-val="{{ false }}">
     <header style="background: #ffffff; border-bottom: 1px solid #ddd6d6; padding: 10px 12px; display: flex; align-items: center; gap: 8px">
-      <button type="button" onClick="{{ fechar }}" aria-label="Voltar ao quadro" style="width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: #3f3738">‹</button>
+      <button type="button" onClick="{{ fechar }}" aria-label="Voltar ao quadro" style="width: 44px; height: 44px; border: 0; background: transparent; color: #1f1a1b; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
       <span style="flex: 1; font-size: 14px; color: #625a5b">Secretaria · #123</span>
       <button type="button" onClick="{{ copiar }}" style="height: 40px; padding: 0 12px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font-size: 14px; font-weight: 600; color: #3f3738">{{ copiarTxt }}</button>
       <sc-if value="{{ editando }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ salvarEd }}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #7a1020; color: #ffffff; font-size: 14px; font-weight: 600">Salvar</button></sc-if>

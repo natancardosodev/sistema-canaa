@@ -1,6 +1,26 @@
 {
-  "atual": "1.19",
+  "atual": "1.21",
   "versoes": [
+    {
+      "versao": "1.21",
+      "hash": "7baf201",
+      "data": "2026-12-30T18:43:23-03:00",
+      "titulo": "Celular: o ícone do topo volta para o Início",
+      "itens": [
+        "No celular, uma seta de voltar no topo das telas leva ao Início. Ela tem a própria área de toque, afastada do ícone da tela",
+        "O botão de fechar a tarefa ficou maior e mais grosso"
+      ]
+    },
+    {
+      "versao": "1.20",
+      "hash": "7355acf",
+      "data": "2026-12-30T18:40:31-03:00",
+      "titulo": "Tarefas: editar e salvar no topo da tarefa",
+      "itens": [
+        "Os botões Editar e Salvar ficam ao lado do Copiar link",
+        "Clicar fora da tarefa ou da Nova tarefa não fecha mais o painel, para não perder o que foi escrito. Enquanto você edita, o Esc também não fecha"
+      ]
+    },
     {
       "versao": "1.19",
       "hash": "b627214",
