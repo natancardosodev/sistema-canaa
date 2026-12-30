@@ -1,6 +1,17 @@
 {
-  "atual": "1.17",
+  "atual": "1.18",
   "versoes": [
+    {
+      "versao": "1.18",
+      "hash": "d94c1d0",
+      "data": "2026-12-30T13:35:39-03:00",
+      "titulo": "Tarefas: quadros da Secretaria, dos Arquivistas e dos Maestros",
+      "itens": [
+        "Três quadros de tarefas, cada um com o seu acesso em Usuários e acessos",
+        "No menu, os quadros liberados para você aparecem juntos em Tarefas",
+        "Depois de entrar com o Google, o sistema volta para a página que você tentou abrir"
+      ]
+    },
     {
       "versao": "1.17",
       "hash": "1d5f545",

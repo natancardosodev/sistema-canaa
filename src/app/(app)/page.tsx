@@ -9,6 +9,7 @@ import { BlocoComponentes } from './_painel/BlocoComponentes';
 import { BlocoAniversarios } from './_painel/BlocoAniversarios';
 import { BlocoFrequencia } from './_painel/BlocoFrequencia';
 import { BlocoPatrimonio } from './_painel/BlocoPatrimonio';
+import { BlocoTarefas } from './_painel/BlocoTarefas';
 import { SkeletonBloco } from './_painel/Bloco';
 import { IconAlert, IconUsers } from '@/components/icons';
 import { Icone } from '@/components/Icone';
@@ -61,6 +62,11 @@ async function Inicio({ searchParams }: { searchParams: PageProps<'/'>['searchPa
         )}
 
         <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5 2xl:grid-cols-3">
+          {liberados.some((m) => 'grupo' in m) && (
+            <Suspense fallback={<SkeletonBloco className="lg:col-span-2" />}>
+              <BlocoTarefas u={u} />
+            </Suspense>
+          )}
           {liberados.map((m) => {
             const B = BLOCOS[m.id];
             const nivel = u.adminGeral ? undefined : ROTULO_NIVEL[papelNo(u, m.id)!];
