@@ -1,0 +1,14 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-30T15:00:00Z"},"title":"Sistema Canaã · Protótipo de Tarefas","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1000,"title":"Quadro da Secretaria · computador","expand":"fill","is_interactive":true},
+"Inicio.dc.html":{"x":1520,"y":0,"w":1440,"h":900,"title":"Início com o bloco Tarefas · computador","expand":"fill","is_interactive":true},
+"MobileQuadro.dc.html":{"x":0,"y":1360,"w":390,"h":844,"title":"Quadro e card · celular","is_interactive":true},
+"MobileInicio.dc.html":{"x":470,"y":1360,"w":390,"h":844,"title":"Início · celular","is_interactive":true},
+"Acessos.dc.html":{"x":940,"y":1360,"w":900,"h":640,"title":"Usuários e acessos: um acesso por quadro"}
+},
+"order":["Main.dc.html","Inicio.dc.html","MobileQuadro.dc.html","MobileInicio.dc.html","Acessos.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"Tarefas · computador","kind":"title1","maxW":2960},
+"t2":{"x":0,"y":1060,"text":"Tarefas · celular e acessos","kind":"title1","maxW":1840}
+},
+"designSystems":[]}

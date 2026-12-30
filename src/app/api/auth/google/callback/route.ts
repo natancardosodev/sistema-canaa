@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { decodeIdToken } from 'arctic';
 import { googleClient } from '@/core/google';
+import { voltaSegura } from '@/core/volta';
 import { entrarComEmail } from '@/core/auth';
 import { dentroDoLimite, muitasTentativas } from '@/core/limite';
 
@@ -17,6 +18,8 @@ export async function GET(request: Request) {
   const verifier = jar.get('g_verifier')?.value;
   jar.delete('g_state');
   jar.delete('g_verifier');
+  const volta = voltaSegura(jar.get('g_volta')?.value);
+  jar.delete('g_volta');
 
   if (!code || !state || !verifier || state !== savedState) redirect('/login?erro=sessao');
 
@@ -35,5 +38,5 @@ export async function GET(request: Request) {
     jar.set('negado', claims.email, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 300 });
     redirect('/acesso-negado');
   }
-  redirect('/');
+  redirect(volta ?? '/');
 }

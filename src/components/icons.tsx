@@ -128,6 +128,10 @@ export const IconBox = ({ size, ...p }: P) => (
 export const IconSwap = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
 );
+export const IconBoard = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="3" y="4" width="5" height="16" rx="1" /><rect x="10" y="4" width="5" height="10" rx="1" /><rect x="17" y="4" width="4" height="13" rx="1" /></svg>
+);
+
 export const IconBook = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 21.5h14" /><path d="M12 7v6M9.5 9.5h5" /></svg>
 );

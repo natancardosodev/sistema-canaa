@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Acessos aos quadros de tarefas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8b1526}a:hover{color:#5c0a17}
+</style>
+</helmet>
+<div style="width: 900px; height: 640px; box-sizing: border-box; background: #f4f2f2; color: #1f1a1b; font-family: 'Source Sans 3', system-ui, sans-serif; padding: 32px; display: flex; gap: 24px">
+  <section style="flex: 1 1 520px; background: #ffffff; border: 1px solid #ddd6d6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+    <div>
+      <div style="font-size: 14px; color: #625a5b">Usuários e acessos</div>
+      <h1 style="margin: 2px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 700">Bruno</h1>
+    </div>
+    <p style="margin: 0; font-size: 15px; color: #3f3738">Cada quadro de tarefas tem o seu próprio nível, como as outras funcionalidades.</p>
+    <div style="display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e9e4e4; font-size: 15px"><span>Repertório</span><span style="color: #625a5b">Leitor</span></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #e9e4e4; font-size: 15px"><span>Componentes</span><span style="color: #625a5b">Sem acesso</span></div>
+      <div style="padding: 14px 0 4px; border-top: 1px solid #e9e4e4; font-size: 14px; font-weight: 700">Tarefas</div>
+      <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px">Secretaria
+        <select style="height: 40px; padding: 0 10px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit"><option>Editor</option><option>Leitor</option><option>Sem acesso</option></select>
+      </label>
+      <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px">Arquivistas
+        <select style="height: 40px; padding: 0 10px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit"><option>Sem acesso</option><option>Leitor</option><option>Editor</option></select>
+      </label>
+      <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px">Maestros
+        <select style="height: 40px; padding: 0 10px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit"><option>Leitor</option><option>Editor</option><option>Sem acesso</option></select>
+      </label>
+    </div>
+    <div style="background: #f4f2f2; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #3f3738">
+      <b>Leitor:</b> vê os cards, escreve atualizações e marca o checklist.<br>
+      <b>Editor:</b> cria, edita, move e conclui cards.<br>
+      <b>Admin geral:</b> tudo, inclusive excluir.
+    </div>
+  </section>
+  <section style="flex: 0 0 280px; display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 14px; font-weight: 700; color: #3f3738">Link de um quadro sem acesso</div>
+    <div style="background: #ffffff; border: 1px solid #ddd6d6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+      <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: #ece8e8; display: flex; align-items: center; justify-content: center; color: #3f3738"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+      <h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; font-weight: 700">Você não tem acesso a este quadro</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3f3738">O card faz parte do quadro dos Arquivistas. Peça acesso ao admin geral.</p>
+      <a href="Inicio.dc.html" style="font-size: 15px; font-weight: 600">Voltar ao Início</a>
+    </div>
+    <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #625a5b">Nenhum dado do card aparece: nem o título.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

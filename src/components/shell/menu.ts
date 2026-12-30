@@ -1,6 +1,6 @@
 import 'server-only';
 import { ROTULO_NIVEL, papelNo, podeAcessar, temNivel, type Usuario } from '@/core/auth';
-import { MODULOS, type IconeId, type Rota } from '@/modulos';
+import { MODULOS, type IconeId, type Modulo, type ModuloId, type Rota } from '@/modulos';
 
 export type ItemModulo = {
   id: string;
@@ -29,12 +29,21 @@ function rotuloPapel(u: Usuario) {
 /** O que cada pessoa vê no menu: funcionalidades liberadas (todas as rotas) e as páginas públicas das outras. */
 export function montarMenu(u: Usuario | null): DadosMenu {
   const modulos: ItemModulo[] = [];
-  for (const m of MODULOS) {
+  for (const m of MODULOS as readonly Modulo[]) {
     const rotas = m.rotas as readonly Rota[];
-    const liberado = u ? podeAcessar(u, m.id) : false;
-    const visiveis = rotas.filter((r) => r.publica || (liberado && temNivel(u, m.id, r.nivel ?? 'LEITOR')));
-    const emBreve = 'emBreve' in m && m.emBreve === true;
+    const id = m.id as ModuloId;
+    const liberado = u ? podeAcessar(u, id) : false;
+    const visiveis = rotas.filter((r) => r.publica || (liberado && temNivel(u, id, r.nivel ?? 'LEITOR')));
+    const emBreve = m.emBreve === true;
     if (emBreve ? !u : !visiveis.length) continue;
+    // Quadros de Tarefas: um só item no menu, com uma rota por quadro liberado.
+    if (m.grupo) {
+      const g = modulos.find((x) => x.id === m.grupo!.id);
+      const r = visiveis.map(({ href, rotulo, curto, icone }) => ({ href, rotulo, curto, icone }));
+      if (g) g.rotas.push(...r);
+      else modulos.push({ id: m.grupo.id, nome: m.grupo.nome, icone: m.icone, emBreve: false, rotas: r });
+      continue;
+    }
     modulos.push({
       id: m.id,
       nome: m.nome,

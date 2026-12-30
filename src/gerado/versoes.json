@@ -1,6 +1,17 @@
 {
-  "atual": "1.16",
+  "atual": "1.17",
   "versoes": [
+    {
+      "versao": "1.17",
+      "hash": "1d5f545",
+      "data": "2026-12-30T12:50:45-03:00",
+      "titulo": "Repertório: Músicas da Harpa Cristã",
+      "itens": [
+        "Nova tela no Repertório para cadastrar as músicas da Harpa Cristã que a banda toca: número, nome, repetições, tonalidade, estilo (Jovem, Geral, Crianças ou outro) e sugestão de cantores.",
+        "A lista busca pelo nome ou pelo número e filtra por estilo e por cantor.",
+        "Editores cadastram e editam; o admin geral pode excluir. Tudo fica registrado na Auditoria."
+      ]
+    },
     {
       "versao": "1.16",
       "hash": "8ed7dac",

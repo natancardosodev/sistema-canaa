@@ -50,6 +50,13 @@
       "when": 1798645322595,
       "tag": "0006_harpa",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798648415105,
+      "tag": "0007_tarefas",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início com o bloco Tarefas · computador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Source+Serif+4:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f4f2f2}
+a{color:#8b1526}a:hover{color:#5c0a17}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #f4f2f2; color: #1f1a1b; font-family: 'Source Sans 3', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <nav aria-label="Menu principal" style="flex: 0 0 248px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #ddd6d6; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 8px 18px">
+      <img src="/_blob/6e5d648830ddd270bb68b5dafffd8215" alt="" style="width: 40px; height: 40px; border-radius: 10px">
+      <div><div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 600">Sistema Canaã</div><div style="font-size: 13px; color: #625a5b">ADCR Sede</div></div>
+    </div>
+    <a href="#" aria-current="page" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #f6e3e6; color: #5c0a17; font-weight: 600; text-decoration: none; font-size: 15px">Início</a>
+    <div style="font-size: 13px; font-weight: 600; color: #625a5b; padding: 14px 12px 4px">Funcionalidades</div>
+    <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3f3738">Repertório</div>
+    <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3f3738">Componentes</div>
+    <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3f3738">Frequência</div>
+    <div style="height: 36px; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3f3738">Patrimônio</div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; color: #3f3738; text-decoration: none; font-size: 15px">Tarefas</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px; display: flex; flex-direction: column; gap: 24px">
+    <header>
+      <div style="font-size: 14px; color: #625a5b; margin-bottom: 4px">Sistema Canaã</div>
+      <h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 34px; font-weight: 700">Olá, Ana</h1>
+      <p style="margin: 6px 0 0; font-size: 16px; color: #625a5b">Quarta, 30 de dezembro. O resumo do que você acompanha no sistema.</p>
+    </header>
+
+    <section aria-labelledby="bloco-tarefas" style="background: #ffffff; border: 1px solid #ddd6d6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <h2 id="bloco-tarefas" style="margin: 0; display: flex; align-items: center; gap: 12px; font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; font-weight: 700">
+          <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: #7a1020; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg></span>
+          Tarefas
+        </h2>
+        <div role="group" aria-label="Quadro" style="display: flex; background: #ece8e8; border-radius: 10px; padding: 4px">
+          <sc-for list="{{ abas }}" as="a" hint-placeholder-count="3">
+            <button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.ativo }}" style="{{ a.estilo }}">{{ a.nome }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ numeros }}" as="n" hint-placeholder-count="4">
+          <a href="Main.dc.html" style="text-decoration: none; color: #1f1a1b; border: 1px solid #ddd6d6; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-family: 'Source Serif 4', Georgia, serif; font-size: 30px; font-weight: 700; color: {{ n.cor }}">{{ n.v }}</span>
+            <span style="font-size: 15px; font-weight: 600">{{ n.rotulo }}</span>
+            <span style="font-size: 13px; color: #625a5b">{{ n.dica }}</span>
+          </a>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; flex-direction: column">
+        <h3 style="margin: 0 0 6px; font-size: 15px; font-weight: 700">Com você agora</h3>
+        <sc-for list="{{ minhas }}" as="t" hint-placeholder-count="3">
+          <a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-top: 1px solid #e9e4e4; text-decoration: none; color: #1f1a1b">
+            <span style="{{ t.prioEstilo }}">{{ t.prio }}</span>
+            <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{ t.titulo }}</span><span style="font-size: 13px; color: #625a5b">{{ t.quadro }} · {{ t.col }} · {{ t.ultima }}</span></span>
+            <sc-if value="{{ t.parada }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #fde9b8; color: #6b4508">Parada</span></sc-if>
+            <span aria-hidden="true" style="color: #625a5b">›</span>
+          </a>
+        </sc-for>
+        <sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px 4px; border-top: 1px solid #e9e4e4; color: #625a5b; font-size: 15px">Nada com você neste quadro.</p></sc-if>
+      </div>
+      <div style="display: flex; gap: 18px; font-size: 15px; font-weight: 600"><a href="Main.dc.html">Abrir o quadro {{ abaNome }}</a><a href="#">+ Novo card</a></div>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+      <section style="background: #ffffff; border: 1px solid #ddd6d6; border-radius: 16px; padding: 24px">
+        <h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700">Repertório</h2>
+        <p style="margin: 0; font-size: 15px; color: #625a5b">O bloco atual continua como está.</p>
+      </section>
+      <section style="background: #ffffff; border: 1px solid #ddd6d6; border-radius: 16px; padding: 24px">
+        <h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 700">Frequência</h2>
+        <p style="margin: 0; font-size: 15px; color: #625a5b">O bloco atual continua como está.</p>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { aba: 'Secretaria' }; }
+  renderVals() {
+    const aba = this.state.aba;
+    const dados = {
+      Secretaria: {
+        numeros: [
+          { v: 2, rotulo: 'Minhas tarefas', dica: 'A fazer e Fazendo', cor: '#7a1020' },
+          { v: 1, rotulo: 'Esperando análise', dica: 'Para você conferir', cor: '#7a1020' },
+          { v: 2, rotulo: 'Prioridade alta', dica: 'Ainda em aberto', cor: '#b3400a' },
+          { v: 1, rotulo: 'Paradas', dica: 'Sem atualização há 14+ dias', cor: '#8a5a0f' },
+        ],
+        minhas: [
+          { prio: 'Alta', titulo: 'Lista de presença do congresso', quadro: 'Secretaria', col: 'Fazendo', ultima: 'atualizada há 2 dias' },
+          { prio: 'Média', titulo: 'Ofício à diretoria sobre os uniformes', quadro: 'Secretaria', col: 'Fazendo', ultima: 'sem atualização há 16 dias', parada: true },
+        ],
+      },
+      Maestros: {
+        numeros: [
+          { v: 1, rotulo: 'Minhas tarefas', dica: 'A fazer e Fazendo', cor: '#7a1020' },
+          { v: 0, rotulo: 'Esperando análise', dica: 'Nada para conferir', cor: '#625a5b' },
+          { v: 1, rotulo: 'Prioridade alta', dica: 'Ainda em aberto', cor: '#b3400a' },
+          { v: 0, rotulo: 'Paradas', dica: 'Tudo andando', cor: '#625a5b' },
+        ],
+        minhas: [{ prio: 'Alta', titulo: 'Escolher o repertório do congresso', quadro: 'Maestros', col: 'A fazer', ultima: 'atualizada ontem' }],
+      },
+      Arquivistas: {
+        numeros: [
+          { v: 0, rotulo: 'Minhas tarefas', dica: 'A fazer e Fazendo', cor: '#625a5b' },
+          { v: 2, rotulo: 'Esperando análise', dica: 'Para você conferir', cor: '#7a1020' },
+          { v: 0, rotulo: 'Prioridade alta', dica: 'Nenhuma em aberto', cor: '#625a5b' },
+          { v: 0, rotulo: 'Paradas', dica: 'Tudo andando', cor: '#625a5b' },
+        ],
+        minhas: [],
+      },
+    };
+    const d = dados[aba];
+    const prioEstilo = (p) => `flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; ${p === 'Alta' ? 'background: #fdede4; color: #9a3708' : 'background: #f6e3e6; color: #5c0a17'}`;
+    return {
+      abaNome: aba,
+      abas: ['Secretaria', 'Arquivistas', 'Maestros'].map((nome) => ({ nome, ativo: nome === aba, pick: () => this.setState({ aba: nome }),
+        estilo: `height: 36px; padding: 0 14px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; ${nome === aba ? 'background: #ffffff; font-weight: 700; color: #1f1a1b' : 'background: transparent; color: #3f3738'}` })),
+      numeros: d.numeros,
+      minhas: d.minhas.map((t) => ({ ...t, parada: !!t.parada, prioEstilo: prioEstilo(t.prio) })),
+      vazio: d.minhas.length === 0,
+    };
+  }
+}
+</script>
+</body>
+</html>

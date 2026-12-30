@@ -260,6 +260,91 @@ Segue o protótipo, com o visual atual do sistema:
 - Quantos itens precisam de conserto e quantos estão em conserto.
 - As últimas movimentações.
 
+## Fase 5: Tarefas
+
+Protótipo: [docs/prototipo-tarefas](prototipo-tarefas/README.md).
+
+Um quadro de tarefas no estilo kanban, com colunas **A fazer**, **Fazendo**, **Para análise** e **Concluído**. São
+três quadros separados: **Secretaria**, **Arquivistas** e **Maestros**. Cada quadro tem o seu próprio nível de acesso,
+e quem não tem acesso a um quadro não o vê no menu nem consegue abrir os cards dele.
+
+### Acessos
+
+- **Um acesso por quadro.** Na tela Usuários e acessos, os três quadros aparecem como três linhas, como qualquer
+  outra funcionalidade (`tarefas-secretaria`, `tarefas-arquivistas`, `tarefas-maestros`). Assim uma pessoa pode ser
+  Editora na Secretaria, Leitora nos Maestros e não ter acesso aos Arquivistas.
+- **No menu**, os três ficam juntos dentro de um item **Tarefas**, mostrando só os quadros que a pessoa pode abrir.
+- **Leitor:** vê os cards, escreve nas Atualizações e marca os itens do checklist. Não cria, não edita e não move
+  cards.
+- **Editor:** cria, edita e move cards entre todas as colunas. Só o Editor passa um card de Para análise para
+  Concluído, ou o devolve para Fazendo.
+- **Admin geral:** tudo, inclusive excluir cards e atualizações. Todas as ações ficam na Auditoria.
+
+### Card
+
+- **Título** (obrigatório) e **Descrição** (texto livre, com quebras de linha).
+- **Responsável:** uma ou mais pessoas, escolhidas numa lista única que junta os usuários com acesso ao quadro e os
+  componentes da banda. Quem tem login aparece primeiro e pode usar o filtro **Minhas tarefas**. Um componente sem
+  login aparece só pelo nome.
+- **Prioridade:** Baixa, Média ou Alta, com um selo no card. Alta fica em destaque.
+- **Checklist** (opcional): itens que se marcam e desmarcam, com a contagem no card (ex.: 2 de 5).
+- **Atualizações:** o espaço onde a equipe escreve como a tarefa está andando, em forma de chat.
+  - No pé do card aberto há uma caixa de texto (várias linhas) com o botão **Enviar atualização**. Leitores e editores
+    do quadro podem escrever.
+  - Acima dela ficam as atualizações, da mais antiga para a mais nova, cada uma com nome, foto e horário de quem
+    escreveu, e com as quebras de linha preservadas.
+  - Quem escreveu pode editar a própria atualização por 15 minutos. Só o admin geral exclui.
+  - As mudanças de coluna, de responsável e de prioridade aparecem no meio da conversa como linhas pequenas e
+    discretas ("Natan moveu para Para análise"), só para dar contexto. Elas não substituem o que as pessoas escrevem.
+  - O card mostra no quadro quantas atualizações escritas tem e quando foi a última.
+
+### Quadro
+
+- **No computador:** as quatro colunas lado a lado, com arrastar e soltar entre elas (para o Editor) e a ordem dentro
+  da coluna. Cada card mostra título, prioridade, responsáveis, checklist e o número de atualizações.
+- **No celular:** uma coluna por vez, escolhida por abas no topo (A fazer · Fazendo · Para análise · Concluído). Para
+  mover, o card aberto tem o botão **Mover para…**, porque arrastar no celular é impreciso.
+- **Pendências em destaque**, numa faixa logo acima das colunas, para ver o que importa antes de olhar o quadro
+  inteiro:
+  - **Minhas tarefas:** cards em A fazer e Fazendo em que a pessoa é responsável.
+  - **Esperando análise:** cards em Para análise. Para o Editor, é o que ele precisa conferir.
+  - **Prioridade alta em aberto:** cards de prioridade Alta que ainda não estão em Concluído.
+  - **Paradas:** cards em A fazer ou Fazendo sem nenhuma atualização escrita há mais de 14 dias.
+  - **Sem responsável:** cards em aberto que ninguém pegou.
+
+  Cada destaque mostra o número e, ao tocar, filtra o quadro por ele. Os que estão em zero somem. Com tudo em zero,
+  a faixa diz "Nenhuma pendência".
+- **Filtros:** busca pelo título, responsável, prioridade e Minhas tarefas.
+- **Concluído:** mostra os cards dos últimos 30 dias. Os mais antigos ficam num link "ver concluídos anteriores", para
+  a coluna não crescer sem fim.
+- **Card aberto:** abre por cima do quadro (no celular, em tela cheia), com os campos, o checklist e as Atualizações.
+- **Link do card:** cada card tem um endereço próprio (`/tarefas/secretaria/123`) e um botão **Copiar link**. Quem abre
+  esse link cai direto no quadro com aquele card já aberto. Ao fechar o card, fica no quadro. Se a pessoa não estiver
+  logada, entra e volta para o card. Se não tiver acesso ao quadro, vê o aviso de acesso negado, sem nenhum dado do
+  card.
+
+### Painel
+
+- Um bloco no Início com os cards da pessoa que estão em A fazer e Fazendo, e, para o Editor, quantos estão
+  esperando em Para análise.
+
+### Dados
+
+- Um schema `tarefas`, com as tabelas `cards` (quadro, coluna, ordem, título, descrição, prioridade, concluído em),
+  `card_responsaveis` (usuário ou componente), `checklist` e `atualizacoes` (o texto escrito pela pessoa, ou um evento automático, com o autor e o horário).
+- O quadro é um campo do card. Toda consulta e toda ação conferem o acesso ao quadro daquele card, não só à página,
+  para que um link copiado não abra um card de um quadro que a pessoa não pode ver.
+
+### Etapas
+
+1. Tabelas, acessos dos três quadros e o item Tarefas no menu.
+2. Quadro com as colunas, criação e edição de cards, mover pelo botão, e o link que já abre o card. Hoje o login sempre volta
+   para o Início; ele passa a voltar para a página que a pessoa tentou abrir.
+3. Card aberto: checklist e a caixa de Atualizações.
+4. Faixa de pendências em destaque.
+5. Arrastar e soltar no computador, filtros e Minhas tarefas.
+6. Bloco no Início.
+
 ## Decisões tomadas
 
 1. **Níveis de acesso** (já implementado):
@@ -274,6 +359,10 @@ Segue o protótipo, com o visual atual do sistema:
 3. **Aniversários:** só componentes ativos.
 4. **Tipos de encontro na Frequência:** Ensaio, Culto e Evento, sem outros.
 5. **Código patrimonial:** letra por categoria, conforme a proposta abaixo.
+6. **Tarefas, responsável:** lista única com usuários do sistema e componentes da banda.
+7. **Tarefas, Leitor:** vê, comenta nas Atualizações e marca o checklist; não cria, edita nem move cards.
+8. **Tarefas, conclusão:** só o Editor do quadro passa um card de Para análise para Concluído.
+9. **Tarefas, campos extras:** só Prioridade (Baixa, Média, Alta). Prazo e anexos ficam para depois.
 
 ## Código patrimonial
 

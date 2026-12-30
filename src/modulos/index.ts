@@ -3,7 +3,7 @@
 // Para criar uma funcionalidade: crie src/modulos/<id>/ (schema, dados, ações), as rotas em
 // src/app/(app)/<id>/, e registre-a abaixo.
 
-export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image' | 'box' | 'swap' | 'book';
+export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image' | 'box' | 'swap' | 'book' | 'board';
 
 export type Rota = {
   href: string;
@@ -25,7 +25,13 @@ export type Modulo = {
   rotas: Rota[];
   /** Aparece no menu como "em breve" e ainda não tem rotas. */
   emBreve?: boolean;
+  /** Funcionalidades com acesso próprio que aparecem juntas no menu (os quadros de Tarefas). */
+  grupo?: { id: string; nome: string };
+  /** Caminho das rotas, quando não é /<id> (ex.: /tarefas/secretaria). */
+  base?: string;
 };
+
+const TAREFAS = { id: 'tarefas', nome: 'Tarefas' };
 
 export const MODULOS = [
   {
@@ -83,6 +89,33 @@ export const MODULOS = [
       { href: '/patrimonio/relatorio', rotulo: 'Relatório', curto: 'Relatório', icone: 'chart' },
     ],
   },
+  {
+    id: 'tarefas-secretaria',
+    nome: 'Tarefas da Secretaria',
+    descricao: 'Quadro de tarefas da Secretaria',
+    icone: 'board',
+    grupo: TAREFAS,
+    base: '/tarefas/secretaria',
+    rotas: [{ href: '/tarefas/secretaria', rotulo: 'Secretaria', curto: 'Secretaria', icone: 'board' }],
+  },
+  {
+    id: 'tarefas-arquivistas',
+    nome: 'Tarefas dos Arquivistas',
+    descricao: 'Quadro de tarefas dos Arquivistas',
+    icone: 'board',
+    grupo: TAREFAS,
+    base: '/tarefas/arquivistas',
+    rotas: [{ href: '/tarefas/arquivistas', rotulo: 'Arquivistas', curto: 'Arquivistas', icone: 'board' }],
+  },
+  {
+    id: 'tarefas-maestros',
+    nome: 'Tarefas dos Maestros',
+    descricao: 'Quadro de tarefas dos Maestros',
+    icone: 'board',
+    grupo: TAREFAS,
+    base: '/tarefas/maestros',
+    rotas: [{ href: '/tarefas/maestros', rotulo: 'Maestros', curto: 'Maestros', icone: 'board' }],
+  },
 ] as const satisfies readonly Modulo[];
 
 export type ModuloId = (typeof MODULOS)[number]['id'];
@@ -94,7 +127,10 @@ export function buscarModulo(id: string): Modulo | undefined {
 
 /** Funcionalidade dona de um caminho (/repertorio/... → repertorio). */
 export function moduloDoCaminho(caminho: string): Modulo | undefined {
-  return MODULOS.find((m) => caminho === `/${m.id}` || caminho.startsWith(`/${m.id}/`));
+  return MODULOS.find((m) => {
+    const base = 'base' in m ? m.base : `/${m.id}`;
+    return caminho === base || caminho.startsWith(`${base}/`);
+  });
 }
 
 /** Caminhos que exigem login: tudo dentro de um módulo, menos as rotas públicas. */
