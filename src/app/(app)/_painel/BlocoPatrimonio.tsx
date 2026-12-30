@@ -4,6 +4,7 @@ import { montarRelatorio } from '@/modulos/patrimonio/relatorio';
 import { descreverItem, rotuloAcao } from '@/modulos/patrimonio/constantes';
 import { br } from '@/lib/datas';
 import { Bloco, Numero, Subtitulo } from './Bloco';
+import { Detalhes } from './Detalhes';
 
 export async function BlocoPatrimonio({ editor, nivel }: { editor: boolean; nivel?: string }) {
   const [todos, ultimas] = await Promise.all([dadosRelatorio(), ultimasMovimentacoes(4)]);
@@ -28,8 +29,9 @@ export async function BlocoPatrimonio({ editor, nivel }: { editor: boolean; nive
           {r.pendencias.length} {r.pendencias.length === 1 ? 'item precisa' : 'itens precisam'} voltar para a banda (com afastados ou aguardando devolução).
         </p>
       )}
-      <div>
-        <Subtitulo>Últimas movimentações</Subtitulo>
+      <Detalhes rotulo="Ver últimas movimentações">
+        <div>
+          <Subtitulo>Últimas movimentações</Subtitulo>
         {ultimas.length ? (
           <ul className="flex flex-col gap-2 text-[15px]">
             {ultimas.map((m) => (
@@ -45,7 +47,8 @@ export async function BlocoPatrimonio({ editor, nivel }: { editor: boolean; nive
         ) : (
           <p className="text-sm text-muted">Nenhuma movimentação registrada ainda.</p>
         )}
-      </div>
+        </div>
+      </Detalhes>
     </Bloco>
   );
 }

@@ -20,21 +20,23 @@ export function Bloco({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-label={titulo} className={`card flex flex-col gap-5 p-5 lg:p-6 ${className}`}>
+    <section aria-label={titulo} className={`card flex flex-col gap-4 p-4 lg:gap-5 lg:p-6 ${className}`}>
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white"><Icone id={icone} size={20} /></span>
-        <h2 className="flex-1 font-display text-[22px] font-semibold">{titulo}</h2>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white lg:size-10"><Icone id={icone} size={20} /></span>
+        <h2 className="flex-1 font-display text-xl font-semibold lg:text-[22px]">{titulo}</h2>
         {nivel && <span className="chip">{nivel}</span>}
       </div>
       {children}
-      <nav aria-label={`Atalhos de ${titulo}`} className="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-line-soft pt-3">
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-link hover:underline">
-            {l.rotulo}
-            <IconArrow size={16} />
-          </Link>
-        ))}
-      </nav>
+      {links.length > 0 && (
+        <nav aria-label={`Atalhos de ${titulo}`} className="mt-auto flex flex-wrap gap-x-5 border-t border-line-soft pt-2 lg:gap-y-1 lg:pt-3">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-medium text-link hover:underline">
+              {l.rotulo}
+              <IconArrow size={16} />
+            </Link>
+          ))}
+        </nav>
+      )}
     </section>
   );
 }
@@ -42,7 +44,7 @@ export function Bloco({
 export function Numero({ valor, rotulo }: { valor: string | number; rotulo: string }) {
   return (
     <div className="min-w-0">
-      <div className="font-display text-[28px] leading-none font-semibold">{valor}</div>
+      <div className="font-display text-2xl leading-none font-semibold lg:text-[28px]">{valor}</div>
       <div className="mt-1 text-sm text-muted">{rotulo}</div>
     </div>
   );

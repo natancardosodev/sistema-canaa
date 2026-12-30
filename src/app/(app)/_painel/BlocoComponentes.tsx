@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ativosPorNaipe, indicadoresComponentes } from '@/modulos/componentes/dados';
 import { NAIPES, naipeDe } from '@/modulos/componentes/constantes';
 import { Bloco, Barras, Numero, Subtitulo } from './Bloco';
+import { Detalhes } from './Detalhes';
 
 export async function BlocoComponentes({ editor, nivel }: { editor: boolean; nivel?: string }) {
   const [n, naipes] = await Promise.all([indicadoresComponentes(), ativosPorNaipe()]);
@@ -39,10 +40,12 @@ export async function BlocoComponentes({ editor, nivel }: { editor: boolean; niv
         </Link>
       )}
       {porNaipe.length > 0 && (
-        <div>
-          <Subtitulo>Por naipe (instrumento principal)</Subtitulo>
-          <Barras itens={porNaipe} />
-        </div>
+        <Detalhes rotulo="Ver por naipe">
+          <div>
+            <Subtitulo>Por naipe (instrumento principal)</Subtitulo>
+            <Barras itens={porNaipe} />
+          </div>
+        </Detalhes>
       )}
     </Bloco>
   );

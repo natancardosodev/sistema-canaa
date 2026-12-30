@@ -5,6 +5,7 @@ import { haMaisTempoSemTocar, indicadores, maisTocadas, ultimasApresentacoes } f
 import { rotuloCulto } from '@/modulos/repertorio/cultos';
 import { br, diaSemana, haQuanto, hojeISO } from '@/lib/datas';
 import { Bloco, Barras, Numero, Subtitulo } from './Bloco';
+import { Detalhes } from './Detalhes';
 
 /** Último domingo até hoje (hoje, se for domingo). */
 function ultimoDomingo(hoje: string) {
@@ -42,7 +43,7 @@ export async function BlocoRepertorio({ editor, nivel }: { editor: boolean; nive
         (registrado ? (
           <p className="rounded-xl bg-ok-soft px-4 py-3 text-[15px] text-ok">✓ O culto de domingo, {br(domingo).slice(0, 5)}, já está registrado.</p>
         ) : (
-          <Link href="/repertorio/cadastro-apresentacoes" className="flex items-center justify-between gap-3 rounded-xl bg-brand px-4 py-3.5 text-white hover:bg-brand-dark">
+          <Link href="/repertorio/cadastro-apresentacoes" className="flex items-center justify-between gap-3 rounded-xl bg-brand px-4 py-3 text-white hover:bg-brand-dark lg:py-3.5">
             <span>
               <span className="block text-[17px] font-semibold">Registrar o culto de {br(domingo).slice(0, 5)}</span>
               <span className="text-sm opacity-85">O culto de domingo ainda não foi registrado.</span>
@@ -57,7 +58,7 @@ export async function BlocoRepertorio({ editor, nivel }: { editor: boolean; nive
         <Numero valor={media} rotulo="músicas por culto" />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
         <div>
           <Subtitulo>Último culto</Subtitulo>
           {ultimo ? (
@@ -79,7 +80,7 @@ export async function BlocoRepertorio({ editor, nivel }: { editor: boolean; nive
             <p className="text-sm text-muted">Nenhum culto registrado ainda.</p>
           )}
         </div>
-        <div className="flex flex-col gap-5">
+        <Detalhes rotulo="Ver mais tocadas e para variar">
           <div>
             <Subtitulo>Mais tocadas em {ano}</Subtitulo>
             {top.length ? <Barras itens={top.map((t) => ({ rotulo: t.nome, valor: t.vezes }))} /> : <p className="text-sm text-muted">Sem registros neste ano.</p>}
@@ -97,7 +98,7 @@ export async function BlocoRepertorio({ editor, nivel }: { editor: boolean; nive
               </ul>
             </div>
           )}
-        </div>
+        </Detalhes>
       </div>
     </Bloco>
   );

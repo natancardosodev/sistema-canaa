@@ -47,9 +47,9 @@ export async function BlocoFrequencia({ editor, nivel }: { editor: boolean; nive
           </Link>
         </div>
       )}
-      <div>
-        <Subtitulo>Três faltas seguidas</Subtitulo>
-        {alerta.length ? (
+      {alerta.length > 0 ? (
+        <div>
+          <Subtitulo>Três faltas seguidas</Subtitulo>
           <ul className="flex flex-col gap-1.5 text-[15px]">
             {alerta.map((a) => (
               <li key={a.id} className="flex items-baseline justify-between gap-3">
@@ -58,10 +58,11 @@ export async function BlocoFrequencia({ editor, nivel }: { editor: boolean; nive
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-sm text-muted">Ninguém com três faltas sem justificativa seguidas.</p>
-        )}
-      </div>
+        </div>
+      ) : (
+        // Sem ninguém no alerta, a linha some no celular para poupar espaço.
+        <p className="hidden text-sm text-muted lg:block">Ninguém com três faltas sem justificativa seguidas.</p>
+      )}
     </Bloco>
   );
 }
