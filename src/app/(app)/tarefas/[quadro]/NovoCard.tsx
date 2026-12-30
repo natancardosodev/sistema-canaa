@@ -11,7 +11,7 @@ import type { Contexto } from './QuadroCliente';
 export function NovoCard({ quadro, opcoes, onFechar }: Contexto & { onFechar: () => void }) {
   const [estado, acao, enviando] = useActionState(criarCard.bind(null, quadro.slug), ESTADO_INICIAL);
   return (
-    <Painel titulo="Nova tarefa" onFechar={onFechar}>
+    <Painel titulo="Nova tarefa" onFechar={onFechar} protegido>
       <form
         noValidate
         className="flex h-full flex-col"

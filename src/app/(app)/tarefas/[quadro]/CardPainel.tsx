@@ -18,7 +18,7 @@ import {
 import type { Atualizacao, CardAberto } from '@/modulos/tarefas/dados';
 import { COLUNAS, MINUTOS_EDICAO, linkCard, nomeColuna } from '@/modulos/tarefas/quadros';
 import type { Coluna } from '@/modulos/tarefas/schema';
-import { ESTADO_INICIAL } from '@/lib/estado';
+import { ESTADO_INICIAL, type Estado } from '@/lib/estado';
 import { CamposCard } from './CamposCard';
 import { Painel } from './Painel';
 import type { Contexto } from './QuadroCliente';
@@ -39,6 +39,11 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
   const { quadro, editor, admin } = ctx;
   const router = useRouter();
   const [editando, setEditando] = useState(false);
+  const [estadoEdicao, salvar, salvando] = useActionState(async (anterior: Estado, dados: FormData) => {
+    const r = await salvarCard(card.id, anterior, dados);
+    if (r.ok) setEditando(false);
+    return r;
+  }, ESTADO_INICIAL);
   const [copiado, setCopiado] = useState(false);
   const [aviso, setAviso] = useState('');
 
@@ -66,7 +71,7 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
   const nomes = card.responsaveis.map((r) => (r.componente ? `${r.nome} (componente)` : r.nome));
 
   return (
-    <Painel titulo={card.titulo} onFechar={fechar}>
+    <Painel titulo={card.titulo} onFechar={fechar} protegido={editando}>
       <div className="flex h-full flex-col">
         <header className="flex items-center gap-2 border-b border-line px-4 py-2.5 lg:px-7">
           <span className="flex-1 truncate text-sm text-muted">
@@ -76,6 +81,16 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
             <IconLink size={16} />
             {copiado ? 'Link copiado' : 'Copiar link'}
           </button>
+          {editor &&
+            (editando ? (
+              <button key="salvar" type="submit" form={`editar-${card.id}`} disabled={salvando} className="btn-primary h-10! px-4! text-sm!">
+                {salvando ? 'Salvando…' : 'Salvar'}
+              </button>
+            ) : (
+              <button key="editar" type="button" onClick={() => setEditando(true)} className="btn-secondary h-10! px-4! text-sm!">
+                Editar
+              </button>
+            ))}
           <form method="dialog">
             <button aria-label="Fechar a tarefa" className="flex size-11 cursor-pointer items-center justify-center rounded-[10px] hover:bg-subtle">
               <IconX size={20} />
@@ -87,7 +102,7 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
           {aviso && <p role="alert" className="rounded-lg bg-warn-soft px-3.5 py-3 text-sm text-warn">{aviso}</p>}
 
           {editando ? (
-            <EditarCard card={card} ctx={ctx} onPronto={() => setEditando(false)} />
+            <EditarCard card={card} ctx={ctx} estado={estadoEdicao} acao={salvar} onCancelar={() => setEditando(false)} />
           ) : (
             <section className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -103,7 +118,7 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
               </div>
               {editor && (
                 <div className="flex flex-wrap items-end gap-3">
-                  <label className="flex min-w-[200px] flex-1 flex-col gap-1.5">
+                  <label className="flex min-w-[200px] flex-1 flex-col gap-1.5 lg:max-w-xs">
                     <span className="label">Mover para</span>
                     <select value={card.coluna} onChange={(e) => mover(e.target.value as Coluna)} className="input">
                       {COLUNAS.map((c) => (
@@ -111,7 +126,6 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
                       ))}
                     </select>
                   </label>
-                  <button type="button" onClick={() => setEditando(true)} className="btn-secondary">Editar tarefa</button>
                 </div>
               )}
               <dl className="flex flex-col gap-3 text-[15px]">
@@ -153,13 +167,11 @@ export function CardPainel({ card, todosConcluidos, ...ctx }: Contexto & { card:
   );
 }
 
-function EditarCard({ card, ctx, onPronto }: { card: CardAberto; ctx: Contexto; onPronto: () => void }) {
-  const [estado, acao, enviando] = useActionState(salvarCard.bind(null, card.id), ESTADO_INICIAL);
-  useEffect(() => {
-    if (estado.ok) onPronto();
-  }, [estado, onPronto]);
+/** Formulário de edição; o botão Salvar fica no topo do painel (form=editar-<id>). */
+function EditarCard({ card, ctx, estado, acao, onCancelar }: { card: CardAberto; ctx: Contexto; estado: Estado; acao: (d: FormData) => void; onCancelar: () => void }) {
   return (
     <form
+      id={`editar-${card.id}`}
       noValidate
       className="flex flex-col gap-5"
       onSubmit={(ev) => {
@@ -175,10 +187,9 @@ function EditarCard({ card, ctx, onPronto }: { card: CardAberto; ctx: Contexto; 
         erros={estado.erros}
       />
       {estado.erro && <p role="alert" className="text-sm text-warn">{estado.erro}</p>}
-      <div className="flex gap-3">
-        <button type="submit" disabled={enviando} className="btn-primary">{enviando ? 'Salvando…' : 'Salvar alterações'}</button>
-        <button type="button" onClick={onPronto} className="btn-secondary">Cancelar</button>
-      </div>
+      <button type="button" onClick={onCancelar} className="btn-secondary self-start">
+        Cancelar edição
+      </button>
     </form>
   );
 }
@@ -300,7 +311,7 @@ function Mensagem({ a, podeEditar, admin, onErro }: { a: Atualizacao; podeEditar
           {a.editadoEm && <span>(editada)</span>}
           <span className="ml-auto flex gap-3">
             {podeEditar && !editando && (
-              <button type="button" onClick={() => setEditando(true)} className="link text-[13px]">Editar</button>
+              <button key="editar" type="button" onClick={() => setEditando(true)} className="link text-[13px]">Editar</button>
             )}
             {admin && (
               <button

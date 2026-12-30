@@ -90,10 +90,13 @@ textarea{font-family:inherit}
           <span style="font-size: 14px; color: #625a5b">Secretaria · tarefa #{{ card.id }}</span>
           <span style="display: flex; gap: 8px">
             <button type="button" onClick="{{ copiar }}" style="height: 40px; padding: 0 12px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font-size: 14px; font-weight: 600; color: #3f3738; cursor: pointer">{{ copiarTxt }}</button>
+            <sc-if value="{{ editando }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ salvarEd }}" style="height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 0; background: #7a1020; color: #ffffff">Salvar</button></sc-if>
+            <sc-if value="{{ lendo }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ editar }}" style="height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid #cbc3c4; background: #ffffff; color: #3f3738">Editar</button></sc-if>
             <button type="button" onClick="{{ fechar }}" aria-label="Fechar tarefa" style="width: 40px; height: 40px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font-size: 18px; color: #3f3738; cursor: pointer">✕</button>
           </span>
         </div>
-        <div><h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 26px; font-weight: 700; line-height: 1.2">{{ card.titulo }}</h2><p style="margin: 4px 0 0; font-size: 14px; color: #625a5b">Criada por Ana em 12/12/2026</p></div>
+        <sc-if value="{{ editando }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Título<input value="{{ card.titulo }}" style="height: 44px; padding: 0 12px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit; font-size: 15px; font-weight: 400; color: #1f1a1b"></label></sc-if>
+        <sc-if value="{{ lendo }}" hint-placeholder-val="{{ true }}"><div><h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 26px; font-weight: 700; line-height: 1.2">{{ card.titulo }}</h2><p style="margin: 4px 0 0; font-size: 14px; color: #625a5b">Criada por Ana em 12/12/2026</p></div></sc-if>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Coluna
             <select style="height: 44px; padding: 0 10px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit; font-weight: 400; font-size: 15px"><option>{{ card.coluna }}</option><option>A fazer</option><option>Fazendo</option><option>Para análise</option><option>Concluído</option></select>
@@ -108,8 +111,11 @@ textarea{font-family:inherit}
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px">
           <span style="font-size: 14px; font-weight: 600">Descrição</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3f3738; white-space: pre-line">Montar a lista de presença dos componentes para o congresso de fevereiro.
-Separar por naipe e conferir quem precisa de autorização dos pais.</p>
+          <sc-if value="{{ lendo }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3f3738; white-space: pre-line">Montar a lista de presença dos componentes para o congresso de fevereiro.
+Separar por naipe e conferir quem precisa de autorização dos pais.</p></sc-if>
+          <sc-if value="{{ editando }}" hint-placeholder-val="{{ false }}"><textarea rows="4" style="height: 44px; padding: 0 12px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font: inherit; font-size: 15px; font-weight: 400; color: #1f1a1b; height: auto; padding: 10px 12px; resize: vertical">Montar a lista de presença dos componentes para o congresso de fevereiro.
+Separar por naipe e conferir quem precisa de autorização dos pais.</textarea>
+          <button type="button" onClick="{{ salvarEd }}" style="align-self: flex-start; margin-top: 8px; height: 40px; padding: 0 14px; border: 1px solid #cbc3c4; border-radius: 10px; background: #ffffff; font-size: 14px; cursor: pointer">Cancelar edição</button></sc-if>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px">
           <span style="font-size: 14px; font-weight: 600">Checklist · {{ checkResumo }}</span>
@@ -253,7 +259,10 @@ class Component extends DCLogic {
       escolhidos: PESSOAS.filter((p) => (s.resp || []).includes(p.nome)).map((p) => ({ nome: p.nome, tirar: () => this.setState({ resp: (s.resp || []).filter((x) => x !== p.nome) }) })),
       ninguem: !(s.resp || []).length,
       pessoas: PESSOAS.map((p) => { const m = (s.resp || []).includes(p.nome); return { ...p, marcado: m, alternar: () => this.setState({ resp: m ? s.resp.filter((x) => x !== p.nome) : [...(s.resp || []), p.nome] }) }; }),
-      fechar: () => this.setState({ aberto: false }),
+      fechar: () => this.setState({ aberto: false, editando: false }),
+      editando: !!s.editando, lendo: !s.editando,
+      editar: () => this.setState({ editando: true }),
+      salvarEd: () => this.setState({ editando: false }),
       copiarTxt: s.copiado ? 'Link copiado' : 'Copiar link',
       copiar: () => this.setState({ copiado: true }),
       rascunho: s.rascunho,

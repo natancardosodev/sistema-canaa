@@ -1,6 +1,22 @@
 {
-  "atual": "1.18",
+  "atual": "1.19",
   "versoes": [
+    {
+      "versao": "1.19",
+      "hash": "b627214",
+      "data": "2026-12-30T13:56:59-03:00",
+      "titulo": "Tarefas: quadro kanban, checklist e atualizações",
+      "itens": [
+        "Quadro com as colunas A fazer, Fazendo, Para análise e Concluído; no celular, uma coluna por vez em abas",
+        "Pendências em destaque acima do quadro: suas tarefas, esperando análise, prioridade alta, paradas e sem responsável. Tocar filtra o quadro",
+        "Tarefa com título, descrição, prioridade, responsáveis (usuários ou componentes) e \"Criada por\" com a data",
+        "Checklist que qualquer pessoa do quadro marca, e Atualizações para a equipe escrever como a tarefa está andando",
+        "O Editor cria, edita e move tarefas, arrastando no computador ou pelo \"Mover para\" da tarefa",
+        "Cada tarefa tem um link próprio, com o botão Copiar link, que já abre a tarefa",
+        "Busca e filtros por responsável e prioridade",
+        "Bloco Tarefas no Início, com o que está com você em cada quadro"
+      ]
+    },
     {
       "versao": "1.18",
       "hash": "d94c1d0",
