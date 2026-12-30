@@ -3,7 +3,7 @@
 // Para criar uma funcionalidade: crie src/modulos/<id>/ (schema, dados, ações), as rotas em
 // src/app/(app)/<id>/, e registre-a abaixo.
 
-export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image' | 'box' | 'swap';
+export type IconeId = 'music' | 'calendar' | 'chart' | 'check' | 'users' | 'grid' | 'cake' | 'image' | 'box' | 'swap' | 'book';
 
 export type Rota = {
   href: string;
@@ -35,6 +35,7 @@ export const MODULOS = [
     icone: 'music',
     rotas: [
       { href: '/repertorio/gestao-musicas', rotulo: 'Gestão de músicas', curto: 'Músicas', icone: 'music' },
+      { href: '/repertorio/harpa-crista', rotulo: 'Músicas da Harpa Cristã', curto: 'Harpa', icone: 'book' },
       { href: '/repertorio/cadastro-apresentacoes', rotulo: 'Registrar culto', curto: 'Registrar', icone: 'calendar', nivel: 'EDITOR' },
       { href: '/repertorio/relatorio-geral', rotulo: 'Relatório geral', curto: 'Relatório', icone: 'chart', publica: true },
     ],

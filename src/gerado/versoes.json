@@ -1,6 +1,17 @@
 {
-  "atual": "1.15",
+  "atual": "1.16",
   "versoes": [
+    {
+      "versao": "1.16",
+      "hash": "8ed7dac",
+      "data": "2026-12-26T14:05:18-03:00",
+      "titulo": "Monitoramento de erros com a Sentry",
+      "itens": [
+        "Erros que acontecerem no sistema, no servidor ou no navegador, passam a ser registrados automaticamente para a equipe técnica corrigir.",
+        "Nenhum dado dos componentes é enviado: textos e campos ficam escondidos nas gravações, e o conteúdo dos formulários não é coletado.",
+        "Se algo falhar por completo, aparece uma tela com o botão Recarregar."
+      ]
+    },
     {
       "versao": "1.15",
       "hash": "20e0067",
